@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书籍详情 - 二手书交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            min-height: 100vh;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateX(-5px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .book-detail {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 40px;
+            border: 1px solid #E0D8C0;
+            position: relative;
+            /* 泛黄纸张纹理 */
+            background-image: url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="detail-paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="rgba(255,255,255,0.8)"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23detail-paper)" opacity="0.15"/></svg>');
+        }
+        /* 书页边角微卷装饰 */
+        .book-detail::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            width: 30px;
+            height: 30px;
+            background: radial-gradient(circle at top left, transparent 60%, rgba(107,142,35,0.15) 60%);
+            border-radius: 0 0 0 100%;
+            box-shadow: -2px 2px 4px rgba(107,142,35,0.1);
+        }
+        .book-detail::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px solid transparent;
+            border-image: linear-gradient(135deg, rgba(0,187,236,0.4), rgba(18,151,255,0.4)) 1;
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        .book-detail::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, rgba(0,187,236,0.1), rgba(18,151,255,0.1));
+            border-radius: 20px;
+            z-index: -1;
+            filter: blur(8px);
+            opacity: 0.6;
+        }
+        .section-title {
+            font-size: 1.5em;
+            color: #6B8E23;
+            margin-bottom: 20px;
+            font-weight: 600;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #E0D8C0;
+        }
+        .book-cover-large {
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(135deg, rgba(107,142,35,0.8) 0%, rgba(139,180,50,0.8) 100%);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.2em;
+            font-weight: 600;
+            text-align: center;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: relative;
+            overflow: hidden;
+            transform: rotate(-2deg);
+            transition: all 0.3s ease-in-out;
+        }
+        .book-cover-large:hover {
+            transform: rotateY(30deg) translateZ(20px) rotate(-2deg);
+        }
+        .book-cover-large::before {
+            content: '杉达教材循环';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 12px;
+            color: rgba(107,142,35,0.3);
+            transform: rotate(15deg);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .book-info {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .book-title {
+            font-size: 2.5em;
+            color: #3E3E3E;
+            margin-bottom: 15px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .book-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            color: rgba(107,142,35,0.7);
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+        .book-price {
+            font-size: 3em;
+            color: #FFC107;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .book-stats {
+            display: flex;
+            gap: 40px;
+            padding: 30px;
+            background: rgba(107,142,35,0.05);
+            border-radius: 20px;
+            border: 1px solid #E0D8C0;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: #6B8E23;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: rgba(107,142,35,0.7);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .book-description {
+            line-height: 1.9;
+            color: #3E3E3E;
+            font-size: 15px;
+            padding: 20px;
+            background: rgba(107,142,35,0.05);
+            border-radius: 15px;
+            border-left: 4px solid #6B8E23;
+        }
+        .book-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 14px 35px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: #FFC107;
+            color: #3E3E3E;
+            border: 1px solid #FFC107;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:hover {
+            background: #FFB300;
+            border-color: #FFB300;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .btn-secondary {
+            background: rgba(255,77,77,0.3);
+            color: #ff4d4d;
+            border: 1px solid rgba(255,77,77,0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, rgba(255,77,77,0.6), rgba(255,107,107,0.6));
+            border-color: #ff4d4d;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .btn-outline {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-outline:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+        }
+        .info-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .info-row {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            padding: 15px 0;
+            border-bottom: 1px solid #E0D8C0;
+            transition: all 0.3s;
+        }
+        .info-row:hover {
+            background: rgba(107,142,35,0.05);
+            padding-left: 10px;
+            border-radius: 8px;
+        }
+        .info-label {
+            color: #6B8E23;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .info-value {
+            color: #3E3E3E;
+            font-weight: 500;
+        }
+        .condition-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        .condition-new {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .condition-good {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        .condition-normal {
+            background: rgba(255,193,7,0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255,193,7,0.5);
+        }
+        .book-pages-preview {
+            margin-top: 20px;
+        }
+        .section-subtitle {
+            font-size: 1.1em;
+            color: #6B8E23;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        .pages-carousel {
+            position: relative;
+            margin-top: 10px;
+        }
+        .pages-thumbnails {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            overflow: hidden;
+        }
+        .page-thumb {
+            aspect-ratio: 3/4;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #E0D8C0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+            color: rgba(107,142,35,0.7);
+            position: relative;
+            overflow: hidden;
+        }
+        .page-thumb:hover {
+            border-color: #6B8E23;
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .carousel-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .carousel-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #FFC107;
+            color: #3E3E3E;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carousel-btn:hover {
+            background: #FFB300;
+            transform: scale(1.1);
+        }
+        /* 前任主人留言 */
+        .previous-owner-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+        }
+        .owner-message {
+            padding: 20px;
+            background: rgba(107,142,35,0.05);
+            border-radius: 12px;
+            border-left: 4px solid #6B8E23;
+            margin-top: 15px;
+        }
+        .owner-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .owner-name {
+            font-weight: bold;
+            color: #6B8E23;
+            font-size: 14px;
+        }
+        .owner-time {
+            font-size: 12px;
+            color: rgba(107,142,35,0.6);
+        }
+        .message-content {
+            color: #3E3E3E;
+            font-size: 14px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+        .message-form {
+            margin-top: 20px;
+        }
+        .message-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 1px solid #E0D8C0;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #3E3E3E;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .message-input:focus {
+            outline: none;
+            border-color: #6B8E23;
+        }
+        .message-char-count {
+            text-align: right;
+            font-size: 12px;
+            color: rgba(107,142,35,0.6);
+            margin-top: 5px;
+        }
+        /* 同专业推荐教材 */
+        .major-recommended-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+        }
+        /* 内页大图查看器 */
+        .image-viewer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .image-viewer-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+        .image-viewer-content img {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 8px;
+        }
+        .image-viewer-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            background: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            color: #3E3E3E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* 笔记墙 */
+        .notes-wall-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 35px;
+            border-radius: 20px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+        }
+        .notes-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .note-item {
+            background: rgba(107,142,35,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #E0D8C0;
+        }
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .note-author {
+            font-size: 14px;
+            color: #6B8E23;
+            font-weight: bold;
+        }
+        .note-category {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #FFC107;
+            color: #333;
+            font-size: 12px;
+            border-radius: 12px;
+            margin-left: 10px;
+        }
+        .note-content {
+            font-size: 14px;
+            color: #3E3E3E;
+            line-height: 1.8;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+        }
+        .note-image {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        .note-actions {
+            display: flex;
+            gap: 20px;
+            margin-top: 12px;
+        }
+        .note-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #999;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .note-action-btn:hover {
+            color: #6B8E23;
+        }
+        .note-action-btn.liked {
+            color: #ff4d4d;
+        }
+        .note-action-btn.favorited {
+            color: #FFC107;
+        }
+        .note-stats {
+            font-size: 12px;
+            color: rgba(107,142,35,0.6);
+        }
+        .seller-credit {
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(107,142,35,0.05);
+            border-radius: 15px;
+            border: 1px solid #E0D8C0;
+        }
+        .credit-score {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .score-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #FFC107;
+        }
+        .score-stars {
+            font-size: 24px;
+            color: #FFC107;
+        }
+        .score-desc {
+            color: #3E3E3E;
+            font-size: 14px;
+        }
+        .booklist-matcher {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .matcher-form {
+            margin-top: 20px;
+        }
+        .similar-books-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 35px;
+            border-radius: 20px;
+            margin-top: 40px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .books-grid-small {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.2em; font-weight: bold; color: #3E3E3E;">书籍详情</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 杉达学长学姐笔记墙（顶部显示） -->
+        <div class="notes-wall-section" style="margin-top: 0;">
+            <div class="section-title" style="font-size: 18px; color: #6B8E23; font-weight: bold; margin-bottom: 20px;">📝 杉达学长学姐的干货笔记</div>
+            <div class="notes-list" id="notes-list"></div>
+        </div>
+        
+        <div id="book-detail-container">
+            <div class="book-detail">
+                <div>
+                    <div class="book-cover-large" id="book-cover"></div>
+                    <!-- 内页实拍缩略图（轮播） -->
+                    <div class="book-pages-preview">
+                        <div class="section-subtitle">📷 内页实拍</div>
+                        <div class="pages-carousel" id="pages-carousel">
+                            <div class="pages-thumbnails" id="pages-thumbnails"></div>
+                            <div class="carousel-controls">
+                                <button class="carousel-btn prev" onclick="prevPage()">‹</button>
+                                <button class="carousel-btn next" onclick="nextPage()">›</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="book-info">
+                    <div>
+                        <h1 class="book-title" id="book-title"></h1>
+                        <div class="book-meta" id="book-meta"></div>
+                        <div class="book-price" id="book-price"></div>
+                    </div>
+                    <!-- 卖家信用分 -->
+                    <div class="seller-credit">
+                        <div class="section-subtitle">⭐ 卖家信用</div>
+                        <div class="credit-score" id="credit-score">
+                            <div class="score-value">0</div>
+                            <div class="score-stars"></div>
+                            <div class="score-desc">信用良好</div>
+                        </div>
+                    </div>
+                    <div class="book-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="view-count">0</div>
+                            <div class="stat-label">👁️ 浏览量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="favorite-count">0</div>
+                            <div class="stat-label">❤️ 收藏量</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="sale-count">0</div>
+                            <div class="stat-label">📦 销量</div>
+                        </div>
+                    </div>
+                    <div class="book-description" id="book-description"></div>
+                    <div class="book-actions">
+                        <button class="btn btn-primary" onclick="createOrder()">立即购买</button>
+                        <button class="btn btn-outline" onclick="toggleFavorite()" id="favorite-btn">❤️ 收藏</button>
+                        <button class="btn btn-outline" onclick="contactSeller()">💬 联系卖家</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h2 style="margin-bottom: 15px; color: #6B8E23; font-size: 1.3em;">详细信息</h2>
+                <div class="info-row">
+                    <div class="info-label">ISBN</div>
+                    <div class="info-value" id="book-isbn"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">作者</div>
+                    <div class="info-value" id="book-author"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">出版社</div>
+                    <div class="info-value" id="book-publisher"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">版本</div>
+                    <div class="info-value" id="book-edition"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">成色</div>
+                    <div class="info-value" id="book-condition"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">库存</div>
+                    <div class="info-value" id="book-stock"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">学院</div>
+                    <div class="info-value" id="book-college"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">专业</div>
+                    <div class="info-value" id="book-major"></div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">卖家</div>
+                    <div class="info-value" id="book-owner"></div>
+                </div>
+            </div>
+
+            <!-- 课程书单匹配工具 -->
+            <div class="booklist-matcher">
+                <div class="section-title">📋 课程书单匹配</div>
+                <div class="matcher-form">
+                    <div class="form-group">
+                        <label class="form-label">专业</label>
+                        <select class="form-input" id="matcher-major">
+                            <option value="">请选择专业</option>
+                            <option value="计算机科学">计算机科学</option>
+                            <option value="软件工程">软件工程</option>
+                            <option value="数据科学">数据科学</option>
+                            <option value="经济学">经济学</option>
+                            <option value="工商管理">工商管理</option>
+                            <option value="数学">数学</option>
+                            <option value="物理">物理</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">年级</label>
+                        <select class="form-input" id="matcher-grade">
+                            <option value="">请选择年级</option>
+                            <option value="大一">大一</option>
+                            <option value="大二">大二</option>
+                            <option value="大三">大三</option>
+                            <option value="大四">大四</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="matchBooklist()" style="width: 100%; margin-top: 15px;">匹配教材</button>
+                </div>
+                <div class="matched-books" id="matched-books" style="display: none; margin-top: 20px;">
+                    <div class="section-subtitle">匹配到的教材</div>
+                    <div class="books-grid-small" id="matched-books-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 杉达前任主人留言 -->
+        <div class="previous-owner-section">
+            <div class="section-title">💬 杉达前任主人留言</div>
+            <div class="owner-message" id="owner-message">
+                <div class="owner-info">
+                    <span class="owner-name" id="owner-name">杉达国贸 23级 05</span>
+                    <span class="owner-time">2024-01-15</span>
+                </div>
+                <div class="message-content" id="message-content">这本书内容很好，重点都标出来了，希望能帮助到学弟学妹！</div>
+            </div>
+            <div class="message-form" id="message-form" style="display: none;">
+                <textarea class="message-input" id="message-input" placeholder="写下你想对下一任主人说的话（最多100字）" maxlength="100"></textarea>
+                <div class="message-char-count"><span id="char-count">0</span>/100</div>
+                <button class="btn btn-primary" onclick="submitMessage()">提交留言</button>
+            </div>
+        </div>
+
+        <!-- 同专业推荐教材 -->
+        <div class="major-recommended-section">
+            <div class="section-title">📚 同专业杉达同学的常用教材推荐</div>
+            <div class="books-grid" id="major-recommended-grid"></div>
+        </div>
+
+        <!-- 相似书籍推荐 -->
+        <div class="similar-books-section">
+            <div class="section-title">🔍 相似书籍推荐</div>
+            <div class="books-grid" id="similar-books-grid"></div>
+        </div>
+        
+        <!-- 内页大图查看器 -->
+        <div class="image-viewer" id="image-viewer" style="display: none;">
+            <div class="image-viewer-content">
+                <button class="image-viewer-close" onclick="closeImageViewer()">×</button>
+                <img id="viewer-image" src="" alt="内页实拍">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 从URL获取书籍ID
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookId = parseInt(urlParams.get('id')) || 1;
+
+        let mockBooks = [];
+        let currentBook = null;
+        let isFavorited = false;
+
+        // 从localStorage加载数据（与首页保持一致）
+        function loadBookData() {
+            const storedBooks = localStorage.getItem('bookData');
+            if (storedBooks) {
+                mockBooks = JSON.parse(storedBooks);
+            } else {
+                // 如果localStorage没有数据，重新生成（使用与首页相同的逻辑）
+                generateMockData();
+            }
+        }
+
+        // 生成模拟数据（与首页完全相同的逻辑）
+        function generateMockData() {
+            const majorBookMap = {
+                '计算机科学': ['计算机组成原理', '数据结构与算法', '操作系统', '计算机网络', '数据库系统', '软件工程', '编译原理', '算法设计与分析'],
+                '软件工程': ['软件工程', '软件测试', '软件项目管理', '面向对象程序设计', '软件架构设计', '敏捷开发', '软件质量保证'],
+                '数据科学': ['数据挖掘', '机器学习', '大数据技术', '数据分析', 'Python数据分析', '统计学', '数据可视化'],
+                '经济学': ['微观经济学', '宏观经济学', '计量经济学', '国际经济学', '发展经济学', '产业经济学', '金融学'],
+                '工商管理': ['管理学原理', '市场营销', '财务管理', '人力资源管理', '战略管理', '组织行为学', '运营管理'],
+                '中文': ['中国文学史', '世界文学史', '古代汉语', '现代汉语', '文学理论', '古代文学', '现当代文学'],
+                '历史': ['中国通史', '世界通史', '史学理论', '古代史', '近现代史', '历史文献学', '考古学'],
+                '数学': ['高等数学', '线性代数', '概率论与数理统计', '数学分析', '复变函数', '常微分方程', '实变函数'],
+                '物理': ['量子力学', '热力学', '电磁学', '光学', '理论力学', '统计物理', '固体物理'],
+                '机械工程': ['机械设计', '材料力学', '工程制图', '自动控制原理', '信号与系统', '机械原理', '机械制造'],
+                '临床医学': ['人体解剖学', '生理学', '病理学', '药理学', '内科学', '外科学', '诊断学'],
+                '艺术设计': ['设计基础', '色彩构成', '平面设计', '立体构成', '设计史', '视觉传达', '产品设计'],
+                '法学': ['法理学', '宪法学', '民法学', '刑法学', '行政法学', '国际法', '经济法']
+            };
+
+            const colleges = ['计算机学院', '经济管理学院', '文学院', '理学院', '工学院', '医学院', '艺术学院', '法学院'];
+            const majors = Object.keys(majorBookMap);
+            const authors = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十'];
+            const publishers = ['高等教育出版社', '清华大学出版社', '北京大学出版社', '人民教育出版社', '机械工业出版社'];
+
+            // 使用固定种子生成随机数（与首页相同）
+            let seed = 12345;
+            function seededRandom() {
+                seed = (seed * 9301 + 49297) % 233280;
+                return seed / 233280;
+            }
+
+            let bookId = 1;
+            for (const [major, bookTitles] of Object.entries(majorBookMap)) {
+                const booksPerMajor = major === '计算机科学' ? 4 : (major === '经济学' ? 3 : 2);
+                
+                for (let i = 0; i < booksPerMajor && bookId <= 30; i++) {
+                    const titleIdx = Math.floor(seededRandom() * bookTitles.length);
+                    const title = bookTitles[titleIdx];
+                    
+                    const isbn = `978-7-${String(1000 + bookId).padStart(4, '0')}-${String(Math.floor(seededRandom() * 10000)).padStart(4, '0')}-${Math.floor(seededRandom() * 10)}`;
+                    
+                    mockBooks.push({
+                        id: bookId,
+                        isbn: isbn,
+                        title: title,
+                        author: authors[Math.floor(seededRandom() * authors.length)],
+                        publisher: publishers[Math.floor(seededRandom() * publishers.length)],
+                        edition: '第' + (Math.floor(seededRandom() * 5) + 1) + '版',
+                        price: (seededRandom() * 80 + 10).toFixed(2),
+                        condition_level: Math.floor(seededRandom() * 3) + 3,
+                        stock: Math.floor(seededRandom() * 10) + 1,
+                        college: colleges.find(c => {
+                            if (major === '计算机科学' || major === '软件工程' || major === '数据科学') return c === '计算机学院';
+                            if (major === '经济学' || major === '工商管理') return c === '经济管理学院';
+                            if (major === '中文' || major === '历史') return c === '文学院';
+                            if (major === '数学' || major === '物理') return c === '理学院';
+                            if (major === '机械工程') return c === '工学院';
+                            if (major === '临床医学') return c === '医学院';
+                            if (major === '艺术设计') return c === '艺术学院';
+                            if (major === '法学') return c === '法学院';
+                            return false;
+                        }) || colleges[0],
+                        major: major,
+                        view_cnt: Math.floor(seededRandom() * 500) + 10,
+                        favorite_cnt: Math.floor(seededRandom() * 100) + 5,
+                        sale_cnt: Math.floor(seededRandom() * 50),
+                        owner: `student${Math.floor(seededRandom() * 20) + 1}`,
+                        description: `《${title}》是一本优秀的${major}专业教材，内容详实，讲解清晰，适合大学生学习使用。本书涵盖了${major}领域的核心知识点，配有丰富的例题和习题，有助于加深理解。`,
+                        status: 'approved'
+                    });
+                    bookId++;
+                }
+            }
+        }
+
+        // 加载书籍详情
+        function loadBookDetail() {
+            // 确保数据已加载
+            if (mockBooks.length === 0) {
+                loadBookData();
+            }
+            
+            currentBook = mockBooks.find(b => b.id === bookId);
+            
+            if (!currentBook) {
+                document.getElementById('book-detail-container').innerHTML = '<div style="text-align: center; padding: 40px; color: #fff;">书籍不存在，ID: ' + bookId + '</div>';
+                return;
+            }
+
+            // 增加浏览量
+            currentBook.view_cnt++;
+
+            // 渲染书籍信息
+            document.getElementById('book-cover').textContent = currentBook.title;
+            document.getElementById('book-title').textContent = currentBook.title;
+            document.getElementById('book-meta').innerHTML = `
+                <span>作者：${currentBook.author}</span>
+                <span>出版社：${currentBook.publisher}</span>
+                <span>${currentBook.edition}</span>
+            `;
+            document.getElementById('book-price').textContent = `¥${currentBook.price}`;
+            document.getElementById('view-count').textContent = currentBook.view_cnt;
+            document.getElementById('favorite-count').textContent = currentBook.favorite_cnt;
+            document.getElementById('sale-count').textContent = currentBook.sale_cnt;
+            document.getElementById('book-description').textContent = currentBook.description;
+
+            // 详细信息
+            document.getElementById('book-isbn').textContent = currentBook.isbn;
+            document.getElementById('book-author').textContent = currentBook.author;
+            document.getElementById('book-publisher').textContent = currentBook.publisher;
+            document.getElementById('book-edition').textContent = currentBook.edition;
+            
+            const conditionText = ['', '', '', '良好', '较新', '全新'];
+            const conditionClass = ['', '', '', 'condition-normal', 'condition-good', 'condition-new'];
+            document.getElementById('book-condition').innerHTML = `
+                ${conditionText[currentBook.condition_level] || '未知'}
+                <span class="condition-badge ${conditionClass[currentBook.condition_level] || ''}">
+                    ${currentBook.condition_level}成新
+                </span>
+            `;
+            
+            document.getElementById('book-stock').textContent = currentBook.stock + ' 本';
+            document.getElementById('book-college').textContent = currentBook.college;
+            document.getElementById('book-major').textContent = currentBook.major;
+            document.getElementById('book-owner').textContent = currentBook.owner;
+
+            // 渲染内页实拍
+            renderBookPages();
+
+            // 渲染卖家信用分
+            renderSellerCredit();
+
+            // 渲染同专业推荐教材
+            renderMajorRecommendedBooks();
+            
+            // 渲染相似书籍
+            renderSimilarBooks();
+            
+            // 生成前任主人昵称
+            if (currentBook.owner) {
+                const ownerInfo = mockUsers.find(u => u.username === currentBook.owner);
+                if (ownerInfo && ownerInfo.studentId) {
+                    const majorShort = ownerInfo.major ? ownerInfo.major.replace(/[^a-zA-Z0-9]/g, '').substring(0, 2) : '国贸';
+                    const year = ownerInfo.year ? ownerInfo.year.slice(-2) : '23';
+                    const studentNum = ownerInfo.studentId ? ownerInfo.studentId.slice(-2) : '05';
+                    document.getElementById('owner-name').textContent = `杉达${majorShort} ${year}级 ${studentNum}`;
+                }
+            }
+            
+            // 渲染笔记墙
+            renderNotesWall();
+        }
+        
+        // 渲染笔记墙
+        function renderNotesWall() {
+            const notes = [
+                {
+                    author: '杉达国贸 23级 05',
+                    category: '考试重点',
+                    title: '国贸专业信用证流程考试重点',
+                    content: '信用证流程主要包括：\n1. 开证申请\n2. 开证行开证\n3. 通知行通知\n4. 受益人交单\n5. 议付行议付\n6. 开证行付款',
+                    image: null,
+                    likes: 15,
+                    favorites: 8,
+                    isLiked: false,
+                    isFavorited: false
+                },
+                {
+                    author: '杉达艺设 22级 12',
+                    category: '知识点梳理',
+                    title: '艺术设计手绘配色技巧梳理',
+                    content: '手绘配色技巧：\n1. 互补色搭配（红-绿、蓝-橙）\n2. 相似色搭配（同色系渐变）\n3. 三色搭配（120度色相环）\n4. 冷暖色对比运用',
+                    image: 'data:image/svg+xml,<svg width="300" height="200" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="%23F5F0E8"/><text x="150" y="100" text-anchor="middle" font-size="14" fill="%236B8E23">手绘配色示例图</text></svg>',
+                    likes: 23,
+                    favorites: 12,
+                    isLiked: false,
+                    isFavorited: false
+                },
+                {
+                    author: '杉达计科 22级 08',
+                    category: '错题解析',
+                    title: 'C语言指针常见错误解析',
+                    content: '常见指针错误：\n1. 野指针（未初始化）\n2. 空指针解引用\n3. 数组越界\n4. 内存泄漏\n5. 类型不匹配',
+                    image: null,
+                    likes: 18,
+                    favorites: 10,
+                    isLiked: false,
+                    isFavorited: false
+                }
+            ];
+            
+            const container = document.getElementById('notes-list');
+            container.innerHTML = notes.map((note, index) => `
+                <div class="note-item">
+                    <div class="note-header">
+                        <div>
+                            <span class="note-author">${note.author}</span>
+                            <span class="note-category">${note.category}</span>
+                        </div>
+                        <div style="font-size: 12px; color: rgba(107,142,35,0.6);">${new Date().toLocaleDateString()}</div>
+                    </div>
+                    <div style="font-size: 15px; color: #3E3E3E; font-weight: bold; margin-bottom: 10px;">${note.title}</div>
+                    <div class="note-content">${note.content}</div>
+                    ${note.image ? `<img src="${note.image}" class="note-image" onclick="showPageImage('${note.image}')" alt="笔记图片">` : ''}
+                    <div class="note-actions">
+                        <button class="note-action-btn ${note.isLiked ? 'liked' : ''}" onclick="toggleNoteLike(${index})">
+                            <span>${note.isLiked ? '❤️' : '🤍'}</span>
+                            <span class="note-stats">${note.likes}</span>
+                        </button>
+                        <button class="note-action-btn ${note.isFavorited ? 'favorited' : ''}" onclick="toggleNoteFavorite(${index})">
+                            <span>${note.isFavorited ? '⭐' : '☆'}</span>
+                            <span class="note-stats">${note.favorites}</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 切换笔记点赞
+        function toggleNoteLike(index) {
+            const btn = event.target.closest('.note-action-btn');
+            const isLiked = btn.classList.contains('liked');
+            const stats = btn.querySelector('.note-stats');
+            const currentLikes = parseInt(stats.textContent);
+            
+            if (isLiked) {
+                btn.classList.remove('liked');
+                btn.querySelector('span').textContent = '🤍';
+                stats.textContent = currentLikes - 1;
+            } else {
+                btn.classList.add('liked');
+                btn.querySelector('span').textContent = '❤️';
+                stats.textContent = currentLikes + 1;
+            }
+        }
+        
+        // 切换笔记收藏
+        function toggleNoteFavorite(index) {
+            const btn = event.target.closest('.note-action-btn');
+            const isFavorited = btn.classList.contains('favorited');
+            const stats = btn.querySelector('.note-stats');
+            const currentFavorites = parseInt(stats.textContent);
+            
+            if (isFavorited) {
+                btn.classList.remove('favorited');
+                btn.querySelector('span').textContent = '☆';
+                stats.textContent = currentFavorites - 1;
+                alert('已取消收藏');
+            } else {
+                btn.classList.add('favorited');
+                btn.querySelector('span').textContent = '⭐';
+                stats.textContent = currentFavorites + 1;
+                alert('已收藏到"我的收藏"');
+            }
+        }
+
+        // 内页实拍数据
+        let currentPageIndex = 0;
+        const bookPages = ['封面', '目录', '第1页（重点标注）', '第50页', '第100页（笔记页）', '第200页', '封底', '侧边'];
+        
+        // 渲染内页实拍（轮播）
+        function renderBookPages() {
+            const thumbnails = document.getElementById('pages-thumbnails');
+            const pagesToShow = bookPages.slice(currentPageIndex, currentPageIndex + 4);
+            thumbnails.innerHTML = pagesToShow.map((page, idx) => `
+                <div class="page-thumb" onclick="showPageImage(${currentPageIndex + idx})">
+                    ${page}
+                </div>
+            `).join('');
+        }
+
+        // 上一页
+        function prevPage() {
+            if (currentPageIndex > 0) {
+                currentPageIndex -= 4;
+                if (currentPageIndex < 0) currentPageIndex = 0;
+                renderBookPages();
+            }
+        }
+
+        // 下一页
+        function nextPage() {
+            if (currentPageIndex + 4 < bookPages.length) {
+                currentPageIndex += 4;
+                renderBookPages();
+            }
+        }
+
+        // 显示内页大图
+        function showPageImage(index) {
+            const viewer = document.getElementById('image-viewer');
+            const viewerImage = document.getElementById('viewer-image');
+            viewerImage.src = `data:image/svg+xml,<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="600" fill="%23F5F0E8"/><text x="400" y="300" text-anchor="middle" font-size="24" fill="%236B8E23">${bookPages[index]}</text></svg>`;
+            viewer.style.display = 'flex';
+        }
+
+        // 关闭内页大图查看器
+        function closeImageViewer() {
+            document.getElementById('image-viewer').style.display = 'none';
+        }
+        
+        // 提交留言
+        function submitMessage() {
+            const message = document.getElementById('message-input').value;
+            if (!message || message.trim() === '') {
+                alert('请输入留言内容');
+                return;
+            }
+            
+            // 模拟提交留言
+            const ownerName = '杉达' + (currentBook ? currentBook.major : '国贸') + ' 23级 05';
+            document.getElementById('owner-name').textContent = ownerName;
+            document.getElementById('message-content').textContent = message;
+            document.getElementById('message-form').style.display = 'none';
+            alert('留言提交成功！');
+        }
+        
+        // 留言字数统计
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.getElementById('message-input');
+            if (messageInput) {
+                messageInput.addEventListener('input', function() {
+                    document.getElementById('char-count').textContent = this.value.length;
+                });
+            }
+        });
+
+        // 渲染卖家信用分
+        function renderSellerCredit() {
+            const score = Math.floor(Math.random() * 20) + 80; // 80-100分
+            const stars = Math.floor(score / 20);
+            const scoreEl = document.getElementById('credit-score');
+            scoreEl.innerHTML = `
+                <div class="score-value">${score}</div>
+                <div class="score-stars">${'⭐'.repeat(stars)}</div>
+                <div class="score-desc">${score >= 90 ? '信用优秀' : score >= 80 ? '信用良好' : '信用一般'}</div>
+            `;
+        }
+
+        // 渲染同专业推荐教材
+        function renderMajorRecommendedBooks() {
+            if (!currentBook) return;
+            
+            // 模拟基于近3学期流通数据的推荐（Top5）
+            const recommended = mockBooks
+                .filter(b => b.major === currentBook.major && b.id !== currentBook.id)
+                .sort((a, b) => b.sale_cnt - a.sale_cnt)
+                .slice(0, 5);
+            
+            const grid = document.getElementById('major-recommended-grid');
+            if (recommended.length > 0) {
+                grid.innerHTML = recommended.map(book => `
+                    <div class="book-card" onclick="viewBookDetail(${book.id})">
+                        <div class="book-cover">${book.title}</div>
+                        <div class="book-info">
+                            <div class="book-title">${book.title}</div>
+                            <div class="book-author">${book.author}</div>
+                            <div class="book-price">¥${book.price}</div>
+                            <div style="font-size: 12px; color: #6B8E23; margin-top: 5px;">
+                                ${currentBook.major} 专业 80% 同学选择
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                grid.innerHTML = '<div style="text-align: center; padding: 20px; color: rgba(107,142,35,0.5);">暂无推荐教材</div>';
+            }
+        }
+        
+        // 渲染相似书籍
+        function renderSimilarBooks() {
+            if (!currentBook) return;
+            const similar = mockBooks
+                .filter(b => b.id !== currentBook.id && (b.major === currentBook.major || b.college === currentBook.college))
+                .slice(0, 4);
+            
+            const grid = document.getElementById('similar-books-grid');
+            grid.innerHTML = similar.map(book => `
+                <div class="book-card" onclick="viewBookDetail(${book.id})">
+                    <div class="book-cover">${book.title}</div>
+                    <div class="book-info">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">${book.author}</div>
+                        <div class="book-price">¥${book.price}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 课程书单匹配
+        function matchBooklist() {
+            const major = document.getElementById('matcher-major').value;
+            const grade = document.getElementById('matcher-grade').value;
+            
+            if (!major || !grade) {
+                alert('请选择专业和年级');
+                return;
+            }
+
+            // 根据专业和年级匹配教材
+            const matched = mockBooks.filter(book => {
+                if (book.major !== major) return false;
+                // 可以根据年级进一步筛选
+                return true;
+            }).slice(0, 6);
+
+            const matchedSection = document.getElementById('matched-books');
+            const matchedGrid = document.getElementById('matched-books-grid');
+            
+            if (matched.length > 0) {
+                matchedSection.style.display = 'block';
+                matchedGrid.innerHTML = matched.map(book => `
+                    <div class="book-card" onclick="viewBookDetail(${book.id})">
+                        <div class="book-cover">${book.title}</div>
+                        <div class="book-info">
+                            <div class="book-title">${book.title}</div>
+                            <div class="book-price">¥${book.price}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                matchedSection.style.display = 'block';
+                matchedGrid.innerHTML = '<div style="text-align: center; padding: 20px; color: rgba(255,255,255,0.6);">暂无可匹配的教材</div>';
+            }
+        }
+
+        // 创建订单
+        function createOrder() {
+            if (!currentBook) return;
+            
+            if (currentBook.stock <= 0) {
+                alert('库存不足，无法购买');
+                return;
+            }
+
+            if (confirm(`确定要购买《${currentBook.title}》吗？\n价格：¥${currentBook.price}`)) {
+                // 跳转到订单页面
+                window.location.href = `demo-orders.html?action=create&bookId=${currentBook.id}`;
+            }
+        }
+
+        // 收藏/取消收藏
+        function toggleFavorite() {
+            if (!currentBook) return;
+
+            isFavorited = !isFavorited;
+            const btn = document.getElementById('favorite-btn');
+            
+            if (isFavorited) {
+                currentBook.favorite_cnt++;
+                btn.textContent = '❤️ 已收藏';
+                btn.style.background = '#f5576c';
+                btn.style.color = 'white';
+            } else {
+                currentBook.favorite_cnt--;
+                btn.textContent = '❤️ 收藏';
+                btn.style.background = 'white';
+                btn.style.color = '#667eea';
+            }
+            
+            document.getElementById('favorite-count').textContent = currentBook.favorite_cnt;
+        }
+
+        // 联系卖家
+        function contactSeller() {
+            if (!currentBook) return;
+            window.location.href = `demo-chat.html?userId=${currentBook.owner}`;
+        }
+
+        // 查看书籍详情（跳转）
+        function viewBookDetail(id) {
+            window.location.href = `demo-book-detail.html?id=${id}`;
+        }
+
+        // 初始化
+        loadBookData();
+        loadBookDetail();
+    </script>
+</body>
+</html>
+

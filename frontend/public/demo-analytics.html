@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化分析 - 二手书交易平台</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            min-height: 100vh;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                /* 图书馆简笔画纹理 */
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                /* 思源楼简笔画纹理 */
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                /* 泛黄纸张纹理（透明度15%） */
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateX(-5px);
+        }
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-card, .table-card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: relative;
+            border: 1px solid #E0D8C0;
+        }
+        .chart-card:hover, .table-card:hover {
+            border-color: #6B8E23;
+        }
+        .chart-title {
+            font-size: 1.4em;
+            color: #6B8E23;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E0D8C0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        .chart-container {
+            width: 100%;
+            height: 400px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .btn-refresh {
+            padding: 8px 20px;
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-refresh:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateY(-2px);
+        }
+        .table-card {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #E0D8C0;
+            color: #3E3E3E;
+        }
+        .table th {
+            background: rgba(107,142,35,0.05);
+            font-weight: bold;
+            color: #6B8E23;
+        }
+        .table tr:hover {
+            background: rgba(107,142,35,0.05);
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .badge-danger {
+            background: rgba(255,77,77,0.2);
+            color: #ff4d4d;
+            border: 1px solid rgba(255,77,77,0.5);
+            box-shadow: 0 0 10px rgba(255,77,77,0.3);
+        }
+        .badge-warning {
+            background: rgba(255,193,7,0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255,193,7,0.5);
+            box-shadow: 0 0 10px rgba(255,193,7,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.5em; font-weight: bold;">📊 数据可视化分析</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="charts-grid">
+            <!-- 热卖排行榜 -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>🔥 热卖排行榜 Top 10</span>
+                    <button class="btn-refresh" onclick="refreshHotBooks()">刷新</button>
+                </div>
+                <div id="hotBooksChart" class="chart-container"></div>
+            </div>
+
+            <!-- 时间热力图 -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>📅 订单时间分布（最近30天）</span>
+                    <button class="btn-refresh" onclick="refreshHeatmap()">刷新</button>
+                </div>
+                <div id="heatmapChart" class="chart-container"></div>
+            </div>
+
+            <!-- 学院分布 -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>🏫 学院分布</span>
+                    <div>
+                        <button class="btn-refresh" onclick="switchDistribution('college')" id="btn-college">学院</button>
+                        <button class="btn-refresh" onclick="switchDistribution('major')" id="btn-major" style="margin-left: 5px;">专业</button>
+                    </div>
+                </div>
+                <div id="distributionChart" class="chart-container"></div>
+            </div>
+
+            <!-- 浏览转化漏斗 -->
+            <div class="chart-card">
+                <div class="chart-title">
+                    <span>🔽 浏览-转化漏斗</span>
+                    <button class="btn-refresh" onclick="refreshFunnel()">刷新</button>
+                </div>
+                <div id="funnelChart" class="chart-container"></div>
+            </div>
+        </div>
+
+        <!-- 库存预警 -->
+        <div class="table-card">
+            <div class="chart-title">
+                <span>⚠️ 库存预警</span>
+                <button class="btn-refresh" onclick="refreshInventory()">刷新</button>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>书名</th>
+                        <th>作者</th>
+                        <th>库存</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="inventory-table-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        let mockBooks = [];
+        let mockOrders = [];
+        let distributionType = 'college';
+
+        // 生成模拟数据
+        function generateMockData() {
+            const colleges = ['计算机学院', '经济管理学院', '文学院', '理学院', '工学院', '医学院', '艺术学院', '法学院'];
+            const majors = ['计算机科学', '软件工程', '数据科学', '经济学', '工商管理', '中文', '历史', '数学'];
+            const bookTitles = [
+                '高等数学', '线性代数', '概率论与数理统计', '大学英语', '计算机组成原理',
+                '数据结构与算法', '操作系统', '计算机网络', '数据库系统', '软件工程',
+                '微观经济学', '宏观经济学', '管理学原理', '市场营销', '财务管理',
+                '中国文学史', '世界文学史', '古代汉语', '现代汉语', '文学理论',
+                '量子力学', '热力学', '电磁学', '光学', '理论力学',
+                '机械设计', '材料力学', '工程制图', '自动控制原理', '信号与系统'
+            ];
+            const authors = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十'];
+
+            // 生成30本书籍
+            for (let i = 1; i <= 30; i++) {
+                mockBooks.push({
+                    id: i,
+                    title: bookTitles[Math.floor(Math.random() * bookTitles.length)],
+                    author: authors[Math.floor(Math.random() * authors.length)],
+                    college: colleges[Math.floor(Math.random() * colleges.length)],
+                    major: majors[Math.floor(Math.random() * majors.length)],
+                    stock: Math.floor(Math.random() * 15),
+                    view_cnt: Math.floor(Math.random() * 500) + 10,
+                    favorite_cnt: Math.floor(Math.random() * 100) + 5,
+                    sale_cnt: Math.floor(Math.random() * 50),
+                    score: Math.random() * 1000
+                });
+            }
+
+            // 生成30天的订单数据
+            const today = new Date();
+            for (let i = 0; i < 30; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const count = Math.floor(Math.random() * 20) + 1;
+                mockOrders.push({
+                    date: date.toISOString().split('T')[0],
+                    count: count
+                });
+            }
+        }
+
+        // 初始化图表
+        const hotBooksChart = echarts.init(document.getElementById('hotBooksChart'));
+        const heatmapChart = echarts.init(document.getElementById('heatmapChart'));
+        const distributionChart = echarts.init(document.getElementById('distributionChart'));
+        const funnelChart = echarts.init(document.getElementById('funnelChart'));
+
+        // 热卖排行榜
+        function renderHotBooks() {
+            const sortedBooks = [...mockBooks].sort((a, b) => b.score - a.score).slice(0, 10);
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '15%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: sortedBooks.map(b => b.title),
+                    axisLabel: { 
+                        rotate: 45,
+                        interval: 0
+                    }
+                },
+                yAxis: { 
+                    type: 'value',
+                    name: '热卖指数'
+                },
+                series: [{
+                    name: '热卖指数',
+                    type: 'bar',
+                    data: sortedBooks.map(b => b.score.toFixed(2)),
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#83bff6' },
+                            { offset: 0.5, color: '#188df0' },
+                            { offset: 1, color: '#188df0' }
+                        ])
+                    }
+                }]
+            };
+            hotBooksChart.setOption(option);
+        }
+
+        // 时间热力图
+        function renderHeatmap() {
+            const sortedOrders = mockOrders.sort((a, b) => a.date.localeCompare(b.date));
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: sortedOrders.map(o => o.date),
+                    axisLabel: {
+                        rotate: 45,
+                        interval: 2
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: '订单数'
+                },
+                series: [{
+                    name: '订单数',
+                    type: 'bar',
+                    data: sortedOrders.map(o => o.count),
+                    itemStyle: {
+                        color: '#5470c6'
+                    }
+                }]
+            };
+            heatmapChart.setOption(option);
+        }
+
+        // 学院/专业分布
+        function renderDistribution() {
+            let data;
+            if (distributionType === 'college') {
+                const collegeCount = {};
+                mockBooks.forEach(book => {
+                    collegeCount[book.college] = (collegeCount[book.college] || 0) + 1;
+                });
+                data = Object.entries(collegeCount).map(([name, value]) => ({ name, value }));
+            } else {
+                const majorCount = {};
+                mockBooks.forEach(book => {
+                    majorCount[book.major] = (majorCount[book.major] || 0) + 1;
+                });
+                data = Object.entries(majorCount).map(([name, value]) => ({ name, value }));
+            }
+
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left',
+                    top: 'middle'
+                },
+                series: [{
+                    name: distributionType === 'college' ? '学院' : '专业',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: true,
+                        formatter: '{b}: {c}\n({d}%)'
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: '20',
+                            fontWeight: 'bold'
+                        }
+                    },
+                    data: data
+                }]
+            };
+            distributionChart.setOption(option);
+        }
+
+        // 浏览转化漏斗
+        function renderFunnel() {
+            const totalViews = mockBooks.reduce((sum, b) => sum + b.view_cnt, 0);
+            const totalFavorites = mockBooks.reduce((sum, b) => sum + b.favorite_cnt, 0);
+            const totalSales = mockBooks.reduce((sum, b) => sum + b.sale_cnt, 0);
+            const completedOrders = Math.floor(totalSales * 0.8);
+
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} ({d}%)'
+                },
+                series: [{
+                    name: '转化漏斗',
+                    type: 'funnel',
+                    left: '10%',
+                    top: 60,
+                    bottom: 60,
+                    width: '80%',
+                    min: 0,
+                    max: totalViews,
+                    minSize: '0%',
+                    maxSize: '100%',
+                    sort: 'descending',
+                    gap: 2,
+                    label: {
+                        show: true,
+                        position: 'inside'
+                    },
+                    labelLine: {
+                        length: 10,
+                        lineStyle: {
+                            width: 1,
+                            type: 'solid'
+                        }
+                    },
+                    itemStyle: {
+                        borderColor: '#fff',
+                        borderWidth: 1
+                    },
+                    emphasis: {
+                        label: {
+                            fontSize: 20
+                        }
+                    },
+                    data: [
+                        { value: totalViews, name: '浏览' },
+                        { value: totalFavorites, name: '收藏' },
+                        { value: totalSales, name: '下单' },
+                        { value: completedOrders, name: '完成' }
+                    ]
+                }]
+            };
+            funnelChart.setOption(option);
+        }
+
+        // 库存预警
+        function renderInventory() {
+            const lowStockBooks = mockBooks.filter(b => b.stock <= 5).sort((a, b) => a.stock - b.stock);
+            const tbody = document.getElementById('inventory-table-body');
+            
+            if (lowStockBooks.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: #999;">暂无库存预警</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = lowStockBooks.map(book => `
+                <tr>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>${book.stock}</td>
+                    <td>
+                        <span class="badge ${book.stock === 0 ? 'badge-danger' : 'badge-warning'}">
+                            ${book.stock === 0 ? '紧急' : '警告'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 切换分布类型
+        function switchDistribution(type) {
+            distributionType = type;
+            document.getElementById('btn-college').style.background = type === 'college' ? '#5568d3' : '#667eea';
+            document.getElementById('btn-major').style.background = type === 'major' ? '#5568d3' : '#667eea';
+            renderDistribution();
+        }
+
+        // 刷新函数
+        function refreshHotBooks() {
+            renderHotBooks();
+            alert('热卖排行榜已刷新');
+        }
+
+        function refreshHeatmap() {
+            renderHeatmap();
+            alert('时间分布已刷新');
+        }
+
+        function refreshFunnel() {
+            renderFunnel();
+            alert('转化漏斗已刷新');
+        }
+
+        function refreshInventory() {
+            renderInventory();
+            alert('库存预警已刷新');
+        }
+
+        // 响应式调整
+        window.addEventListener('resize', () => {
+            hotBooksChart.resize();
+            heatmapChart.resize();
+            distributionChart.resize();
+            funnelChart.resize();
+        });
+
+        // 初始化
+        generateMockData();
+        renderHotBooks();
+        renderHeatmap();
+        renderDistribution();
+        renderFunnel();
+        renderInventory();
+    </script>
+</body>
+</html>
+

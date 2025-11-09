@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基础图表演示 - 数据可视化</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .chart-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .chart-container {
+            width: 100%;
+            height: 400px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background: #5568d3;
+        }
+        .btn.active {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 基础图表演示</h1>
+            <p>展示柱状图、折线图、饼图、散点图等基础数据可视化图表</p>
+        </div>
+
+        <div class="charts-grid">
+            <!-- 柱状图 -->
+            <div class="chart-card">
+                <div class="chart-title">📈 柱状图 - 销售数据对比</div>
+                <div class="controls">
+                    <button class="btn active" onclick="updateBarChart('month')">按月</button>
+                    <button class="btn" onclick="updateBarChart('week')">按周</button>
+                    <button class="btn" onclick="updateBarChart('day')">按日</button>
+                </div>
+                <div id="barChart" class="chart-container"></div>
+            </div>
+
+            <!-- 折线图 -->
+            <div class="chart-card">
+                <div class="chart-title">📉 折线图 - 趋势分析</div>
+                <div class="controls">
+                    <button class="btn active" onclick="updateLineChart('sales')">销售额</button>
+                    <button class="btn" onclick="updateLineChart('users')">用户数</button>
+                    <button class="btn" onclick="updateLineChart('orders')">订单数</button>
+                </div>
+                <div id="lineChart" class="chart-container"></div>
+            </div>
+
+            <!-- 饼图 -->
+            <div class="chart-card">
+                <div class="chart-title">🥧 饼图 - 分类占比</div>
+                <div class="controls">
+                    <button class="btn active" onclick="updatePieChart('category')">按分类</button>
+                    <button class="btn" onclick="updatePieChart('region')">按地区</button>
+                    <button class="btn" onclick="updatePieChart('status')">按状态</button>
+                </div>
+                <div id="pieChart" class="chart-container"></div>
+            </div>
+
+            <!-- 散点图 -->
+            <div class="chart-card">
+                <div class="chart-title">🔵 散点图 - 相关性分析</div>
+                <div class="controls">
+                    <button class="btn active" onclick="updateScatterChart('price_sales')">价格-销量</button>
+                    <button class="btn" onclick="updateScatterChart('rating_sales')">评分-销量</button>
+                    <button class="btn" onclick="updateScatterChart('age_income')">年龄-收入</button>
+                </div>
+                <div id="scatterChart" class="chart-container"></div>
+            </div>
+
+            <!-- 堆叠柱状图 -->
+            <div class="chart-card">
+                <div class="chart-title">📊 堆叠柱状图 - 多维度对比</div>
+                <div id="stackedBarChart" class="chart-container"></div>
+            </div>
+
+            <!-- 面积图 -->
+            <div class="chart-card">
+                <div class="chart-title">📈 面积图 - 累积趋势</div>
+                <div id="areaChart" class="chart-container"></div>
+            </div>
+
+            <!-- 雷达图 -->
+            <div class="chart-card">
+                <div class="chart-title">🕸️ 雷达图 - 多维度评估</div>
+                <div id="radarChart" class="chart-container"></div>
+            </div>
+
+            <!-- 仪表盘 -->
+            <div class="chart-card">
+                <div class="chart-title">⏱️ 仪表盘 - 完成度指标</div>
+                <div id="gaugeChart" class="chart-container"></div>
+            </div>
+
+            <!-- 漏斗图 -->
+            <div class="chart-card full-width">
+                <div class="chart-title">🔽 漏斗图 - 转化流程</div>
+                <div id="funnelChart" class="chart-container" style="height: 500px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化所有图表
+        const barChart = echarts.init(document.getElementById('barChart'));
+        const lineChart = echarts.init(document.getElementById('lineChart'));
+        const pieChart = echarts.init(document.getElementById('pieChart'));
+        const scatterChart = echarts.init(document.getElementById('scatterChart'));
+        const stackedBarChart = echarts.init(document.getElementById('stackedBarChart'));
+        const areaChart = echarts.init(document.getElementById('areaChart'));
+        const radarChart = echarts.init(document.getElementById('radarChart'));
+        const gaugeChart = echarts.init(document.getElementById('gaugeChart'));
+        const funnelChart = echarts.init(document.getElementById('funnelChart'));
+
+        // 柱状图
+        function updateBarChart(type) {
+            const data = {
+                month: {
+                    categories: ['1月', '2月', '3月', '4月', '5月', '6月'],
+                    values: [120, 200, 150, 80, 70, 110]
+                },
+                week: {
+                    categories: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+                    values: [45, 52, 38, 67, 89, 95, 78]
+                },
+                day: {
+                    categories: ['0点', '4点', '8点', '12点', '16点', '20点'],
+                    values: [20, 15, 35, 80, 65, 45]
+                }
+            };
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: data[type].categories,
+                    axisLabel: { rotate: 45 }
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [{
+                    name: '数值',
+                    type: 'bar',
+                    data: data[type].values,
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#83bff6' },
+                            { offset: 0.5, color: '#188df0' },
+                            { offset: 1, color: '#188df0' }
+                        ])
+                    },
+                    emphasis: {
+                        itemStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: '#2378f7' },
+                                { offset: 0.7, color: '#2378f7' },
+                                { offset: 1, color: '#83bff6' }
+                            ])
+                        }
+                    }
+                }]
+            };
+            barChart.setOption(option);
+            
+            // 更新按钮状态
+            document.querySelectorAll('#barChart').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // 折线图
+        function updateLineChart(type) {
+            const data = {
+                sales: {
+                    name: '销售额',
+                    values: [820, 932, 901, 934, 1290, 1330, 1320, 1450, 1200, 1100, 1300, 1500]
+                },
+                users: {
+                    name: '用户数',
+                    values: [120, 132, 101, 134, 90, 230, 210, 182, 191, 234, 290, 330]
+                },
+                orders: {
+                    name: '订单数',
+                    values: [45, 52, 38, 67, 89, 95, 78, 85, 92, 105, 120, 135]
+                }
+            };
+            
+            const option = {
+                tooltip: {
+                    trigger: 'axis'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']
+                },
+                yAxis: {
+                    type: 'value'
+                },
+                series: [{
+                    name: data[type].name,
+                    type: 'line',
+                    smooth: true,
+                    data: data[type].values,
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(102, 126, 234, 0.3)' },
+                            { offset: 1, color: 'rgba(102, 126, 234, 0.1)' }
+                        ])
+                    },
+                    lineStyle: {
+                        color: '#667eea',
+                        width: 3
+                    },
+                    itemStyle: {
+                        color: '#667eea'
+                    }
+                }]
+            };
+            lineChart.setOption(option);
+        }
+
+        // 饼图
+        function updatePieChart(type) {
+            const data = {
+                category: [
+                    { value: 1048, name: '技术类' },
+                    { value: 735, name: '文学类' },
+                    { value: 580, name: '历史类' },
+                    { value: 484, name: '科学类' },
+                    { value: 300, name: '艺术类' }
+                ],
+                region: [
+                    { value: 335, name: '北京' },
+                    { value: 310, name: '上海' },
+                    { value: 234, name: '广州' },
+                    { value: 135, name: '深圳' },
+                    { value: 154, name: '其他' }
+                ],
+                status: [
+                    { value: 500, name: '已完成' },
+                    { value: 300, name: '进行中' },
+                    { value: 200, name: '待处理' },
+                    { value: 100, name: '已取消' }
+                ]
+            };
+            
+            const option = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b}: {c} ({d}%)'
+                },
+                legend: {
+                    orient: 'vertical',
+                    left: 'left'
+                },
+                series: [{
+                    name: '数据',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: true,
+                        formatter: '{b}: {c}\n({d}%)'
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: 20,
+                            fontWeight: 'bold'
+                        }
+                    },
+                    data: data[type]
+                }]
+            };
+            pieChart.setOption(option);
+        }
+
+        // 散点图
+        function updateScatterChart(type) {
+            const data = {
+                price_sales: {
+                    name: '价格-销量',
+                    data: Array.from({ length: 100 }, () => [
+                        Math.random() * 200 + 10,
+                        Math.random() * 1000 + 50
+                    ])
+                },
+                rating_sales: {
+                    name: '评分-销量',
+                    data: Array.from({ length: 100 }, () => [
+                        Math.random() * 3 + 2,
+                        Math.random() * 800 + 100
+                    ])
+                },
+                age_income: {
+                    name: '年龄-收入',
+                    data: Array.from({ length: 100 }, () => [
+                        Math.random() * 40 + 20,
+                        Math.random() * 50000 + 20000
+                    ])
+                }
+            };
+            
+            const option = {
+                tooltip: {
+                    trigger: 'item'
+                },
+                grid: {
+                    left: '3%',
+                    right: '7%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value',
+                    scale: true
+                },
+                yAxis: {
+                    type: 'value',
+                    scale: true
+                },
+                series: [{
+                    name: data[type].name,
+                    type: 'scatter',
+                    data: data[type].data,
+                    symbolSize: function (data) {
+                        return Math.sqrt(data[1]) / 5;
+                    },
+                    itemStyle: {
+                        color: 'rgba(102, 126, 234, 0.6)'
+                    }
+                }]
+            };
+            scatterChart.setOption(option);
+        }
+
+        // 堆叠柱状图
+        const stackedBarOption = {
+            tooltip: {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' }
+            },
+            legend: {
+                data: ['产品A', '产品B', '产品C']
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: ['1月', '2月', '3月', '4月', '5月', '6月']
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [
+                {
+                    name: '产品A',
+                    type: 'bar',
+                    stack: '总量',
+                    data: [120, 132, 101, 134, 90, 230],
+                    itemStyle: { color: '#667eea' }
+                },
+                {
+                    name: '产品B',
+                    type: 'bar',
+                    stack: '总量',
+                    data: [220, 182, 191, 234, 290, 330],
+                    itemStyle: { color: '#764ba2' }
+                },
+                {
+                    name: '产品C',
+                    type: 'bar',
+                    stack: '总量',
+                    data: [150, 232, 201, 154, 190, 330],
+                    itemStyle: { color: '#f093fb' }
+                }
+            ]
+        };
+        stackedBarChart.setOption(stackedBarOption);
+
+        // 面积图
+        const areaOption = {
+            tooltip: {
+                trigger: 'axis'
+            },
+            legend: {
+                data: ['邮件营销', '联盟广告', '视频广告']
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '3%',
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                boundaryGap: false,
+                data: ['周一', '周二', '周三', '周四', '周五', '周六', '周日']
+            },
+            yAxis: {
+                type: 'value'
+            },
+            series: [
+                {
+                    name: '邮件营销',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [120, 132, 101, 134, 90, 230, 210]
+                },
+                {
+                    name: '联盟广告',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [220, 182, 191, 234, 290, 330, 310]
+                },
+                {
+                    name: '视频广告',
+                    type: 'line',
+                    stack: '总量',
+                    areaStyle: {},
+                    data: [150, 232, 201, 154, 190, 330, 410]
+                }
+            ]
+        };
+        areaChart.setOption(areaOption);
+
+        // 雷达图
+        const radarOption = {
+            tooltip: {},
+            radar: {
+                indicator: [
+                    { name: '销售', max: 6500 },
+                    { name: '管理', max: 16000 },
+                    { name: '信息技术', max: 30000 },
+                    { name: '客服', max: 38000 },
+                    { name: '研发', max: 52000 },
+                    { name: '市场', max: 25000 }
+                ]
+            },
+            series: [{
+                name: '预算 vs 开销',
+                type: 'radar',
+                data: [
+                    {
+                        value: [4200, 3000, 20000, 35000, 50000, 18000],
+                        name: '预算分配',
+                        itemStyle: { color: '#667eea' }
+                    },
+                    {
+                        value: [5000, 14000, 28000, 26000, 42000, 21000],
+                        name: '实际开销',
+                        itemStyle: { color: '#764ba2' }
+                    }
+                ]
+            }]
+        };
+        radarChart.setOption(radarOption);
+
+        // 仪表盘
+        const gaugeOption = {
+            series: [
+                {
+                    name: '业务指标',
+                    type: 'gauge',
+                    progress: {
+                        show: true
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            width: 30
+                        }
+                    },
+                    axisTick: {
+                        show: false
+                    },
+                    splitLine: {
+                        length: 15
+                    },
+                    axisLabel: {
+                        distance: 25,
+                        color: '#999',
+                        fontSize: 20
+                    },
+                    anchor: {
+                        show: true,
+                        showAbove: true,
+                        size: 25,
+                        itemStyle: {
+                            borderWidth: 10
+                        }
+                    },
+                    title: {
+                        show: false
+                    },
+                    detail: {
+                        valueAnimation: true,
+                        fontSize: 30,
+                        offsetCenter: [0, '70%']
+                    },
+                    data: [{
+                        value: 70,
+                        name: '完成率'
+                    }]
+                }
+            ]
+        };
+        gaugeChart.setOption(gaugeOption);
+
+        // 漏斗图
+        const funnelOption = {
+            tooltip: {
+                trigger: 'item',
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            series: [{
+                name: '转化漏斗',
+                type: 'funnel',
+                left: '10%',
+                top: 60,
+                bottom: 60,
+                width: '80%',
+                min: 0,
+                max: 100,
+                minSize: '0%',
+                maxSize: '100%',
+                sort: 'descending',
+                gap: 2,
+                label: {
+                    show: true,
+                    position: 'inside'
+                },
+                labelLine: {
+                    length: 10,
+                    lineStyle: {
+                        width: 1,
+                        type: 'solid'
+                    }
+                },
+                itemStyle: {
+                    borderColor: '#fff',
+                    borderWidth: 1
+                },
+                emphasis: {
+                    label: {
+                        fontSize: 20
+                    }
+                },
+                data: [
+                    { value: 100, name: '访问' },
+                    { value: 80, name: '咨询' },
+                    { value: 60, name: '注册' },
+                    { value: 40, name: '下单' },
+                    { value: 20, name: '支付' }
+                ]
+            }]
+        };
+        funnelChart.setOption(funnelOption);
+
+        // 初始化
+        updateBarChart('month');
+        updateLineChart('sales');
+        updatePieChart('category');
+        updateScatterChart('price_sales');
+
+        // 响应式调整
+        window.addEventListener('resize', () => {
+            barChart.resize();
+            lineChart.resize();
+            pieChart.resize();
+            scatterChart.resize();
+            stackedBarChart.resize();
+            areaChart.resize();
+            radarChart.resize();
+            gaugeChart.resize();
+            funnelChart.resize();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学期教材回收预约 - 二手书交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            min-height: 100vh;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                /* 图书馆简笔画纹理 */
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                /* 思源楼简笔画纹理 */
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                /* 泛黄纸张纹理（透明度15%） */
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateX(-5px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #6B8E23;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E0D8C0;
+            font-weight: 600;
+            position: relative;
+        }
+        .recycle-form-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            margin-bottom: 30px;
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #6B8E23;
+            font-weight: 600;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #E0D8C0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #3E3E3E;
+            transition: all 0.3s;
+        }
+        .form-input::placeholder {
+            color: rgba(107,142,35,0.5);
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #6B8E23;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 0 2px rgba(107,142,35,0.1);
+        }
+        .book-list {
+            margin: 20px 0;
+        }
+        .book-item-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .book-item-input input {
+            flex: 1;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary {
+            background: #FFC107;
+            color: #3E3E3E;
+            border: 1px solid #FFC107;
+        }
+        .btn-primary:hover {
+            background: #FFB300;
+            border-color: #FFB300;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .btn-outline {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 8px 20px;
+            font-size: 14px;
+        }
+        .btn-outline:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+        }
+        .price-estimate {
+            background: rgba(0,187,236,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(0,187,236,0.3);
+            margin-top: 20px;
+        }
+        .price-estimate-title {
+            color: #2edbff;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,187,236,0.2);
+        }
+        .price-item:last-child {
+            border-bottom: none;
+        }
+        .price-total {
+            font-size: 24px;
+            color: #ffc107;
+            font-weight: bold;
+            margin-top: 10px;
+            text-shadow: 0 0 10px rgba(255,193,7,0.5);
+        }
+        .recycle-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .recycle-card {
+            background: rgba(18, 22, 64, 0.6);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(0,187,236,0.1);
+            border: 1px solid rgba(0,187,236,0.3);
+            position: relative;
+            transition: all 0.3s;
+        }
+        .recycle-card::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, rgba(0,187,236,0.1), rgba(18,151,255,0.1));
+            border-radius: 20px;
+            z-index: -1;
+            filter: blur(8px);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .recycle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,187,236,0.4), 0 0 25px rgba(0,187,236,0.2);
+            border-color: #2edbff;
+        }
+        .recycle-card:hover::after {
+            opacity: 0.8;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        .status-pending {
+            background: rgba(255,193,7,0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255,193,7,0.5);
+        }
+        .status-confirmed {
+            background: rgba(0,187,236,0.2);
+            color: #2edbff;
+            border: 1px solid rgba(0,187,236,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.2em; font-weight: bold;">学期教材回收预约</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="recycle-form-section">
+            <div class="section-title">📅 预约教材回收</div>
+            <form id="recycle-form">
+                <div class="form-group">
+                    <label class="form-label">专业</label>
+                    <select class="form-select" id="recycle-major">
+                        <option value="">请选择专业</option>
+                        <option value="计算机科学">计算机科学</option>
+                        <option value="软件工程">软件工程</option>
+                        <option value="数据科学">数据科学</option>
+                        <option value="经济学">经济学</option>
+                        <option value="工商管理">工商管理</option>
+                        <option value="数学">数学</option>
+                        <option value="物理">物理</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">年级</label>
+                    <select class="form-select" id="recycle-grade">
+                        <option value="">请选择年级</option>
+                        <option value="大一">大一</option>
+                        <option value="大二">大二</option>
+                        <option value="大三">大三</option>
+                        <option value="大四">大四</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">预约回收时间</label>
+                    <input type="date" class="form-input" id="recycle-date" min="">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">回收书籍列表</label>
+                    <div class="book-list" id="book-list">
+                        <div class="book-item-input">
+                            <input type="text" class="form-input" placeholder="输入书籍名称" data-book-index="0">
+                            <button type="button" class="btn btn-outline" onclick="removeBook(0)" style="display: none;">删除</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline" onclick="addBookInput()" style="margin-top: 10px;">+ 添加书籍</button>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="estimatePrice()" style="width: 100%; margin-bottom: 15px;">估算回收价格</button>
+                <div class="price-estimate" id="price-estimate" style="display: none;">
+                    <div class="price-estimate-title">💰 预估回收价格</div>
+                    <div id="price-details"></div>
+                    <div class="price-total" id="price-total"></div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="submitRecycle()" style="width: 100%; margin-top: 20px;">提交预约</button>
+            </form>
+        </div>
+
+        <div>
+            <div class="section-title">📋 我的回收预约</div>
+            <div class="recycle-list" id="recycle-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let bookInputCount = 1;
+        let recycleAppointments = [];
+
+        // 设置最小日期为今天
+        document.getElementById('recycle-date').min = new Date().toISOString().split('T')[0];
+
+        // 添加书籍输入框
+        function addBookInput() {
+            const bookList = document.getElementById('book-list');
+            const newInput = document.createElement('div');
+            newInput.className = 'book-item-input';
+            newInput.innerHTML = `
+                <input type="text" class="form-input" placeholder="输入书籍名称" data-book-index="${bookInputCount}">
+                <button type="button" class="btn btn-outline" onclick="removeBook(${bookInputCount})">删除</button>
+            `;
+            bookList.appendChild(newInput);
+            bookInputCount++;
+        }
+
+        // 删除书籍输入框
+        function removeBook(index) {
+            const inputs = document.querySelectorAll('.book-item-input');
+            inputs.forEach((input, i) => {
+                if (input.querySelector(`[data-book-index="${index}"]`)) {
+                    input.remove();
+                }
+            });
+        }
+
+        // 估算价格
+        function estimatePrice() {
+            const inputs = document.querySelectorAll('.book-item-input input');
+            const books = Array.from(inputs).map(input => input.value.trim()).filter(v => v);
+            
+            if (books.length === 0) {
+                alert('请至少输入一本要回收的书籍');
+                return;
+            }
+
+            // 模拟价格估算
+            const priceDetails = books.map((book, index) => {
+                const basePrice = 5 + Math.random() * 15;
+                const condition = Math.random() > 0.5 ? '良好' : '一般';
+                const price = basePrice.toFixed(2);
+                return { book, price, condition };
+            });
+
+            const total = priceDetails.reduce((sum, item) => sum + parseFloat(item.price), 0);
+
+            const detailsHtml = priceDetails.map(item => `
+                <div class="price-item">
+                    <span>${item.book} (${item.condition})</span>
+                    <span style="color: #2edbff;">¥${item.price}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('price-details').innerHTML = detailsHtml;
+            document.getElementById('price-total').textContent = `总计：¥${total.toFixed(2)}`;
+            document.getElementById('price-estimate').style.display = 'block';
+        }
+
+        // 提交预约
+        function submitRecycle() {
+            const major = document.getElementById('recycle-major').value;
+            const grade = document.getElementById('recycle-grade').value;
+            const date = document.getElementById('recycle-date').value;
+            const inputs = document.querySelectorAll('.book-item-input input');
+            const books = Array.from(inputs).map(input => input.value.trim()).filter(v => v);
+
+            if (!major || !grade || !date || books.length === 0) {
+                alert('请填写完整的预约信息');
+                return;
+            }
+
+            const appointment = {
+                id: recycleAppointments.length + 1,
+                major,
+                grade,
+                date,
+                books,
+                status: 'pending',
+                createTime: new Date().toLocaleString()
+            };
+
+            recycleAppointments.unshift(appointment);
+            renderRecycleList();
+            
+            document.getElementById('recycle-form').reset();
+            document.getElementById('price-estimate').style.display = 'none';
+            bookInputCount = 1;
+            document.getElementById('book-list').innerHTML = `
+                <div class="book-item-input">
+                    <input type="text" class="form-input" placeholder="输入书籍名称" data-book-index="0">
+                    <button type="button" class="btn btn-outline" onclick="removeBook(0)" style="display: none;">删除</button>
+                </div>
+            `;
+
+            alert('预约提交成功！我们会在预约时间前联系您。');
+        }
+
+        // 渲染预约列表
+        function renderRecycleList() {
+            const container = document.getElementById('recycle-list');
+            if (recycleAppointments.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">暂无回收预约</div>';
+                return;
+            }
+
+            container.innerHTML = recycleAppointments.map(apt => `
+                <div class="recycle-card">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                        <div>
+                            <div style="font-weight: bold; margin-bottom: 5px;">${apt.major} - ${apt.grade}</div>
+                            <div style="font-size: 12px; color: rgba(255,255,255,0.6);">预约时间：${apt.date}</div>
+                            <div style="font-size: 12px; color: rgba(255,255,255,0.6);">创建时间：${apt.createTime}</div>
+                        </div>
+                        <span class="status-badge ${apt.status === 'pending' ? 'status-pending' : 'status-confirmed'}">
+                            ${apt.status === 'pending' ? '待确认' : '已确认'}
+                        </span>
+                    </div>
+                    <div style="margin: 15px 0;">
+                        <div style="color: #2edbff; margin-bottom: 10px; font-weight: 600;">回收书籍：</div>
+                        <div style="color: rgba(255,255,255,0.8);">
+                            ${apt.books.map((book, i) => `${i + 1}. ${book}`).join('<br>')}
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(0,187,236,0.2);">
+                        <button class="btn btn-outline" onclick="cancelRecycle(${apt.id})" style="width: 100%;">取消预约</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 取消预约
+        function cancelRecycle(id) {
+            if (confirm('确定要取消这个回收预约吗？')) {
+                recycleAppointments = recycleAppointments.filter(apt => apt.id !== id);
+                renderRecycleList();
+                alert('预约已取消');
+            }
+        }
+
+        // 初始化示例数据
+        function initSampleData() {
+            recycleAppointments = [
+                {
+                    id: 1,
+                    major: '计算机科学',
+                    grade: '大四',
+                    date: '2024-06-15',
+                    books: ['数据结构与算法', '操作系统', '计算机网络'],
+                    status: 'pending',
+                    createTime: '2024-01-10 14:30'
+                }
+            ];
+            renderRecycleList();
+        }
+
+        initSampleData();
+    </script>
+</body>
+</html>
+

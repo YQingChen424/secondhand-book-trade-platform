@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天功能 - 二手书交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                /* 图书馆简笔画纹理 */
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                /* 思源楼简笔画纹理 */
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                /* 泛黄纸张纹理（透明度15%） */
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+        }
+        .chat-container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: calc(100vh - 100px);
+            position: relative;
+            z-index: 1;
+        }
+        .chat-list {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #E0D8C0;
+        }
+        .chat-list-header {
+            padding: 20px;
+            border-bottom: 1px solid #E0D8C0;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #6B8E23;
+        }
+        .chat-item {
+            padding: 18px 20px;
+            border-bottom: 1px solid #E0D8C0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .chat-item:hover {
+            background: rgba(107,142,35,0.1);
+            padding-left: 25px;
+        }
+        .chat-item.active {
+            background: rgba(107,142,35,0.15);
+            border-left: 4px solid #6B8E23;
+        }
+        .chat-item.unread {
+            background: rgba(255,77,77,0.15);
+            border-left: 4px solid #ff4d4d;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255,77,77,0.4); }
+            50% { box-shadow: 0 0 0 8px rgba(255,77,77,0); }
+        }
+        .chat-item.unread .chat-item-name {
+            color: #ff4d4d;
+            font-weight: bold;
+        }
+        .chat-item.unread .chat-item-preview {
+            color: rgba(255,77,77,0.9);
+            font-weight: 500;
+        }
+        .chat-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .chat-item-name {
+            font-weight: bold;
+            color: #3E3E3E;
+        }
+        .chat-item-time {
+            font-size: 12px;
+            color: rgba(107,142,35,0.6);
+        }
+        .chat-item-preview {
+            font-size: 14px;
+            color: rgba(62,62,62,0.7);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .chat-item-unread {
+            background: linear-gradient(135deg, #ff4d4d, #ff6b6b);
+            color: white;
+            border-radius: 12px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+            box-shadow: 0 0 10px rgba(255,77,77,0.5);
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .chat-window {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #E0D8C0;
+        }
+        .chat-window-header {
+            padding: 20px;
+            border-bottom: 1px solid #E0D8C0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chat-window-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #6B8E23;
+        }
+        .chat-window-order {
+            font-size: 14px;
+            color: #6B8E23;
+            cursor: pointer;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            display: flex;
+            gap: 10px;
+            max-width: 70%;
+        }
+        .message.own {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6B8E23 0%, #8FA832 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFC107;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .message-content {
+            background: rgba(107,142,35,0.1);
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            color: #3E3E3E;
+        }
+        .message.own .message-content {
+            background: rgba(255,193,7,0.2);
+            color: #3E3E3E;
+            box-shadow: 0 2px 8px rgba(255,193,7,0.2);
+        }
+        .message-time {
+            font-size: 12px;
+            color: rgba(107,142,35,0.6);
+            margin-top: 5px;
+        }
+        .message.own .message-time {
+            text-align: right;
+        }
+        .chat-input-area {
+            padding: 20px;
+            border-top: 1px solid #E0D8C0;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E0D8C0;
+            border-radius: 5px;
+            font-size: 14px;
+            resize: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #3E3E3E;
+        }
+        .chat-input::placeholder {
+            color: rgba(107,142,35,0.5);
+        }
+        .chat-input:focus {
+            outline: none;
+            border-color: #6B8E23;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 0 2px rgba(107,142,35,0.1);
+        }
+        .send-btn {
+            padding: 12px 30px;
+            background: #FFC107;
+            color: #3E3E3E;
+            border: 1px solid #FFC107;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            transition: all 0.3s;
+        }
+        .send-btn:hover {
+            background: #FFB300;
+            border-color: #FFB300;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .empty-chat {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: rgba(107,142,35,0.5);
+            font-size: 16px;
+        }
+        .order-link {
+            background: rgba(107,142,35,0.1);
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            border-left: 3px solid #2edbff;
+        }
+        .order-link a {
+            color: #2edbff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.2em; font-weight: bold;">💬 聊天功能</div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-list">
+            <div class="chat-list-header">消息列表</div>
+            <div id="chat-list-items"></div>
+        </div>
+
+        <div class="chat-window">
+            <div class="chat-window-header" id="chat-window-header" style="display: none;">
+                <div>
+                    <div class="chat-window-title" id="chat-window-title">选择对话</div>
+                    <div class="chat-window-order" id="chat-window-order" style="display: none;"></div>
+                </div>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <div class="empty-chat">请从左侧选择一个对话</div>
+            </div>
+            <div class="chat-input-area" id="chat-input-area" style="display: none;">
+                <textarea class="chat-input" id="chat-input" placeholder="输入消息..." rows="2"></textarea>
+                <button class="send-btn" onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        const currentUserId = 1;
+        let mockUsers = [];
+        let mockMessages = [];
+        let mockOrders = [];
+        let currentChatUserId = null;
+
+        // 生成模拟数据
+        function generateMockData() {
+            // 生成20个用户
+            for (let i = 1; i <= 20; i++) {
+                mockUsers.push({
+                    id: i,
+                    username: `student${i}`,
+                    avatar: String.fromCharCode(65 + (i % 26))
+                });
+            }
+
+            // 生成36个订单
+            for (let i = 1; i <= 36; i++) {
+                mockOrders.push({
+                    id: i,
+                    order_no: `ORD${i}`,
+                    buyer_id: Math.floor(Math.random() * 20) + 1,
+                    seller_id: Math.floor(Math.random() * 20) + 1,
+                    book_title: `书籍${i}`
+                });
+            }
+
+            // 生成40条消息
+            const messageTemplates = [
+                '你好，我想咨询一下这本书的情况',
+                '这本书还有货吗？',
+                '可以便宜一点吗？',
+                '什么时候可以发货？',
+                '好的，我下单了',
+                '已经付款了，请尽快发货',
+                '收到了，谢谢！',
+                '这本书质量怎么样？',
+                '可以面交吗？',
+                '好的，没问题'
+            ];
+
+            for (let i = 1; i <= 40; i++) {
+                const senderId = Math.floor(Math.random() * 20) + 1;
+                let receiverId = Math.floor(Math.random() * 20) + 1;
+                while (receiverId === senderId) {
+                    receiverId = Math.floor(Math.random() * 20) + 1;
+                }
+
+                // 部分消息关联订单
+                let orderId = null;
+                if (Math.random() > 0.5) {
+                    const order = mockOrders[Math.floor(Math.random() * mockOrders.length)];
+                    if ((order.buyer_id === senderId && order.seller_id === receiverId) ||
+                        (order.buyer_id === receiverId && order.seller_id === senderId)) {
+                        orderId = order.id;
+                    }
+                }
+
+                mockMessages.push({
+                    id: i,
+                    sender_id: senderId,
+                    receiver_id: receiverId,
+                    order_id: orderId,
+                    content: messageTemplates[Math.floor(Math.random() * messageTemplates.length)],
+                    is_read: Math.random() > 0.3,
+                    created_at: new Date(Date.now() - Math.random() * 7 * 24 * 60 * 60 * 1000)
+                });
+            }
+        }
+
+        // 获取对话列表
+        function getConversations() {
+            const conversations = new Map();
+
+            // 获取与当前用户相关的所有消息
+            const relevantMessages = mockMessages.filter(m => 
+                m.sender_id === currentUserId || m.receiver_id === currentUserId
+            );
+
+            relevantMessages.forEach(msg => {
+                const otherUserId = msg.sender_id === currentUserId ? msg.receiver_id : msg.sender_id;
+                const otherUser = mockUsers.find(u => u.id === otherUserId);
+                
+                if (!conversations.has(otherUserId)) {
+                    conversations.set(otherUserId, {
+                        user: otherUser,
+                        lastMessage: msg,
+                        unreadCount: 0,
+                        orderId: msg.order_id
+                    });
+                } else {
+                    const conv = conversations.get(otherUserId);
+                    if (msg.created_at > conv.lastMessage.created_at) {
+                        conv.lastMessage = msg;
+                        conv.orderId = msg.order_id || conv.orderId;
+                    }
+                }
+
+                // 统计未读消息
+                if (msg.receiver_id === currentUserId && !msg.is_read) {
+                    conversations.get(otherUserId).unreadCount++;
+                }
+            });
+
+            return Array.from(conversations.values()).sort((a, b) => 
+                b.lastMessage.created_at - a.lastMessage.created_at
+            );
+        }
+
+        // 渲染对话列表
+        function renderChatList() {
+            const container = document.getElementById('chat-list-items');
+            const conversations = getConversations();
+
+            if (conversations.length === 0) {
+                container.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">暂无消息</div>';
+                return;
+            }
+
+            container.innerHTML = conversations.map(conv => {
+                const isActive = currentChatUserId === conv.user.id;
+                const hasUnread = conv.unreadCount > 0;
+                const timeStr = formatTime(conv.lastMessage.created_at);
+                
+                return `
+                    <div class="chat-item ${isActive ? 'active' : ''} ${hasUnread ? 'unread' : ''}" onclick="selectChat(${conv.user.id})">
+                        <div class="chat-item-header">
+                            <div>
+                                <span class="chat-item-name">${conv.user.username}</span>
+                                ${hasUnread ? `<span class="chat-item-unread">${conv.unreadCount}</span>` : ''}
+                            </div>
+                            <span class="chat-item-time">${timeStr}</span>
+                        </div>
+                        <div class="chat-item-preview">${conv.lastMessage.content}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 选择对话
+        function selectChat(userId) {
+            currentChatUserId = userId;
+            renderChatList();
+            renderChatWindow();
+        }
+
+        // 渲染聊天窗口
+        function renderChatWindow() {
+            if (!currentChatUserId) {
+                document.getElementById('chat-window-header').style.display = 'none';
+                document.getElementById('chat-input-area').style.display = 'none';
+                document.getElementById('chat-messages').innerHTML = '<div class="empty-chat">请从左侧选择一个对话</div>';
+                return;
+            }
+
+            const user = mockUsers.find(u => u.id === currentChatUserId);
+            const messages = mockMessages.filter(m => 
+                (m.sender_id === currentUserId && m.receiver_id === currentChatUserId) ||
+                (m.sender_id === currentChatUserId && m.receiver_id === currentUserId)
+            ).sort((a, b) => a.created_at - b.created_at);
+
+            // 标记消息为已读
+            messages.forEach(msg => {
+                if (msg.receiver_id === currentUserId) {
+                    msg.is_read = true;
+                }
+            });
+
+            // 显示聊天窗口
+            document.getElementById('chat-window-header').style.display = 'flex';
+            document.getElementById('chat-input-area').style.display = 'flex';
+            document.getElementById('chat-window-title').textContent = user.username;
+
+            // 显示关联订单
+            const orderMsg = messages.find(m => m.order_id);
+            if (orderMsg) {
+                const order = mockOrders.find(o => o.id === orderMsg.order_id);
+                if (order) {
+                    document.getElementById('chat-window-order').style.display = 'block';
+                    document.getElementById('chat-window-order').innerHTML = 
+                        `关联订单：<a href="demo-orders.html" onclick="event.preventDefault(); viewOrder(${order.id})">${order.order_no}</a>`;
+                }
+            } else {
+                document.getElementById('chat-window-order').style.display = 'none';
+            }
+
+            // 渲染消息
+            const messagesContainer = document.getElementById('chat-messages');
+            if (messages.length === 0) {
+                messagesContainer.innerHTML = '<div class="empty-chat">暂无消息，开始聊天吧</div>';
+                return;
+            }
+
+            messagesContainer.innerHTML = messages.map(msg => {
+                const isOwn = msg.sender_id === currentUserId;
+                const sender = mockUsers.find(u => u.id === msg.sender_id);
+                const timeStr = formatTime(msg.created_at);
+                
+                return `
+                    <div class="message ${isOwn ? 'own' : ''}">
+                        <div class="message-avatar">${sender.avatar}</div>
+                        <div>
+                            <div class="message-content">${msg.content}</div>
+                            <div class="message-time">${timeStr}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 滚动到底部
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // 发送消息
+        function sendMessage() {
+            if (!currentChatUserId) return;
+
+            const input = document.getElementById('chat-input');
+            const content = input.value.trim();
+            
+            if (!content) return;
+
+            const newMessage = {
+                id: mockMessages.length + 1,
+                sender_id: currentUserId,
+                receiver_id: currentChatUserId,
+                order_id: null,
+                content: content,
+                is_read: false,
+                created_at: new Date()
+            };
+
+            mockMessages.push(newMessage);
+            input.value = '';
+            renderChatList();
+            renderChatWindow();
+        }
+
+        // 格式化时间
+        function formatTime(date) {
+            const now = new Date();
+            const msgDate = new Date(date);
+            const diff = now - msgDate;
+
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + '小时前';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + '天前';
+            return msgDate.toLocaleDateString();
+        }
+
+        // 查看订单
+        function viewOrder(orderId) {
+            window.location.href = `demo-orders.html`;
+        }
+
+        // 回车发送
+        document.getElementById('chat-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // 从URL获取参数
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('userId');
+        const orderId = urlParams.get('orderId');
+
+        // 初始化
+        generateMockData();
+        renderChatList();
+        
+        if (userId) {
+            selectChat(parseInt(userId));
+        }
+    </script>
+</body>
+</html>
+

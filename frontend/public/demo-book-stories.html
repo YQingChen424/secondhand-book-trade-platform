@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书籍故事墙 - 二手书交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            min-height: 100vh;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                /* 图书馆简笔画纹理 */
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                /* 思源楼简笔画纹理 */
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                /* 泛黄纸张纹理（透明度15%） */
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateX(-5px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #6B8E23;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E0D8C0;
+            font-weight: 600;
+            position: relative;
+        }
+        .stories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .story-card {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .story-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(107,142,35,0.15);
+            border-color: #6B8E23;
+        }
+        .story-book {
+            font-weight: bold;
+            color: #6B8E23;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .story-content {
+            color: #3E3E3E;
+            line-height: 1.8;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .story-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #E0D8C0;
+            font-size: 12px;
+            color: rgba(107,142,35,0.6);
+        }
+        .story-rating {
+            color: #FFC107;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.2em; font-weight: bold;">书籍故事墙</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="section-title">📖 用户短评故事墙</div>
+        <div class="stories-grid" id="stories-grid"></div>
+    </div>
+
+    <script>
+        const stories = [
+            {
+                book: '数据结构与算法',
+                content: '这本书是我大二时的教材，现在用不上了。书保存得很好，只有前几章有少量笔记，完全不影响阅读。希望它能帮助到需要的同学！',
+                author: 'student3',
+                rating: 5,
+                time: '2024-01-10'
+            },
+            {
+                book: '高等数学',
+                content: '陪伴我整个大一的高数教材，上面有详细的笔记和解题思路。虽然书有点旧了，但内容完整，非常适合复习使用。',
+                author: 'student7',
+                rating: 4,
+                time: '2024-01-08'
+            },
+            {
+                book: '微观经济学',
+                content: '经济学入门必读！这本书讲解清晰，案例丰富。我在这本书上做了很多标记，希望能帮助到学弟学妹们。',
+                author: 'student12',
+                rating: 5,
+                time: '2024-01-05'
+            },
+            {
+                book: '计算机组成原理',
+                content: '专业课教材，内容很全面。书上有我整理的重点知识，对学习很有帮助。现在换专业了，转给需要的同学。',
+                author: 'student5',
+                rating: 4,
+                time: '2024-01-03'
+            },
+            {
+                book: '线性代数',
+                content: '这本书的习题解析很详细，我靠它通过了考试。书保存得不错，只有封面有点磨损，内容完全没问题。',
+                author: 'student9',
+                rating: 5,
+                time: '2024-01-01'
+            },
+            {
+                book: '软件工程',
+                content: '软件工程课程的指定教材，内容与时俱进，包含了最新的开发方法。书上有我上课的笔记，对理解概念很有帮助。',
+                author: 'student15',
+                rating: 5,
+                time: '2023-12-28'
+            }
+        ];
+
+        function renderStories() {
+            const container = document.getElementById('stories-grid');
+            container.innerHTML = stories.map(story => `
+                <div class="story-card" onclick="viewBookFromStory('${story.book}')">
+                    <div class="story-book">📚 ${story.book}</div>
+                    <div class="story-content">"${story.content}"</div>
+                    <div class="story-meta">
+                        <div>
+                            <div>— ${story.author}</div>
+                            <div style="margin-top: 5px;">${story.time}</div>
+                        </div>
+                        <div class="story-rating">${'⭐'.repeat(story.rating)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewBookFromStory(bookTitle) {
+            // 跳转到首页并搜索该书籍
+            window.location.href = `demo-home.html?search=${encodeURIComponent(bookTitle)}`;
+        }
+
+        renderStories();
+    </script>
+</body>
+</html>
+

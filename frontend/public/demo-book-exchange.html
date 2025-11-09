@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>以书换书 - 二手书交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            min-height: 100vh;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                /* 图书馆简笔画纹理 */
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                /* 思源楼简笔画纹理 */
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                /* 泛黄纸张纹理（透明度15%） */
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 10px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+            transform: translateX(-5px);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .section-title {
+            font-size: 1.8em;
+            color: #6B8E23;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E0D8C0;
+            font-weight: 600;
+            position: relative;
+        }
+        .exchange-form-section {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            margin-bottom: 30px;
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #6B8E23;
+            font-weight: 600;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #E0D8C0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #3E3E3E;
+            transition: all 0.3s;
+        }
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: rgba(107,142,35,0.5);
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #6B8E23;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 0 2px rgba(107,142,35,0.1);
+        }
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary {
+            background: #FFC107;
+            color: #3E3E3E;
+            border: 1px solid #FFC107;
+        }
+        .btn-primary:hover {
+            background: #FFB300;
+            border-color: #FFB300;
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .exchange-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .exchange-card {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .exchange-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(107,142,35,0.15);
+            border-color: #6B8E23;
+        }
+        .exchange-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        .exchange-books {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(107,142,35,0.05);
+            border-radius: 15px;
+            border-left: 3px solid #6B8E23;
+        }
+        .book-item {
+            flex: 1;
+            text-align: center;
+        }
+        .book-item-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #3E3E3E;
+        }
+        .book-item-author {
+            font-size: 13px;
+            color: rgba(62,62,62,0.7);
+        }
+        .arrow {
+            font-size: 24px;
+            color: #6B8E23;
+        }
+        .match-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(255,193,7,0.2);
+            color: #3E3E3E;
+            border: 1px solid #FFC107;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.2em; font-weight: bold;">以书换书</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="exchange-form-section">
+            <div class="section-title">📝 发布换书需求</div>
+            <form id="exchange-form">
+                <div class="form-group">
+                    <label class="form-label">我想换出的书籍</label>
+                    <input type="text" class="form-input" id="my-book-title" placeholder="输入书籍名称">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">作者</label>
+                    <input type="text" class="form-input" id="my-book-author" placeholder="输入作者">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">我想换入的书籍</label>
+                    <input type="text" class="form-input" id="want-book-title" placeholder="输入想要的书籍名称">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">作者</label>
+                    <input type="text" class="form-input" id="want-book-author" placeholder="输入作者">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">备注说明</label>
+                    <textarea class="form-textarea" id="exchange-note" placeholder="补充说明换书需求..."></textarea>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="publishExchange()" style="width: 100%;">发布换书需求</button>
+            </form>
+        </div>
+
+        <div>
+            <div class="section-title">🔄 换书需求列表</div>
+            <div class="exchange-list" id="exchange-list"></div>
+        </div>
+    </div>
+
+    <script>
+        let exchangeRequests = [];
+
+        // 发布换书需求
+        function publishExchange() {
+            const myBook = {
+                title: document.getElementById('my-book-title').value,
+                author: document.getElementById('my-book-author').value
+            };
+            const wantBook = {
+                title: document.getElementById('want-book-title').value,
+                author: document.getElementById('want-book-author').value
+            };
+            const note = document.getElementById('exchange-note').value;
+
+            if (!myBook.title || !wantBook.title) {
+                alert('请填写完整的换书信息');
+                return;
+            }
+
+            const request = {
+                id: exchangeRequests.length + 1,
+                myBook: myBook,
+                wantBook: wantBook,
+                note: note,
+                publisher: 'student' + Math.floor(Math.random() * 20 + 1),
+                publishTime: new Date().toLocaleString(),
+                status: 'pending'
+            };
+
+            exchangeRequests.unshift(request);
+            renderExchangeList();
+            
+            // 清空表单
+            document.getElementById('exchange-form').reset();
+            
+            // 自动匹配
+            autoMatch(request);
+            
+            alert('换书需求发布成功！系统正在为您匹配...');
+        }
+
+        // 自动匹配
+        function autoMatch(newRequest) {
+            const matches = exchangeRequests.filter(req => 
+                req.id !== newRequest.id &&
+                ((req.myBook.title === newRequest.wantBook.title && req.wantBook.title === newRequest.myBook.title) ||
+                 (req.myBook.title.includes(newRequest.wantBook.title) && req.wantBook.title.includes(newRequest.myBook.title)))
+            );
+
+            if (matches.length > 0) {
+                setTimeout(() => {
+                    alert(`🎉 找到 ${matches.length} 个匹配的换书需求！\n\n匹配用户：${matches[0].publisher}\n\n请查看换书列表了解详情`);
+                }, 1000);
+            }
+        }
+
+        // 渲染换书列表
+        function renderExchangeList() {
+            const container = document.getElementById('exchange-list');
+            if (exchangeRequests.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 40px; color: rgba(255,255,255,0.5);">暂无换书需求</div>';
+                return;
+            }
+
+            container.innerHTML = exchangeRequests.map(req => {
+                const isMatched = exchangeRequests.some(r => 
+                    r.id !== req.id &&
+                    ((r.myBook.title === req.wantBook.title && r.wantBook.title === req.myBook.title) ||
+                     (r.myBook.title.includes(req.wantBook.title) && r.wantBook.title.includes(req.myBook.title)))
+                );
+
+                return `
+                    <div class="exchange-card">
+                        <div class="exchange-header">
+                            <div>
+                                <div style="font-weight: bold; margin-bottom: 5px;">发布者：${req.publisher}</div>
+                                <div style="font-size: 12px; color: rgba(255,255,255,0.6);">${req.publishTime}</div>
+                            </div>
+                            ${isMatched ? '<span class="match-badge">✨ 已匹配</span>' : '<span style="color: rgba(255,255,255,0.5);">待匹配</span>'}
+                        </div>
+                        <div class="exchange-books">
+                            <div class="book-item">
+                                <div class="book-item-title">${req.myBook.title}</div>
+                                <div class="book-item-author">${req.myBook.author || '未知作者'}</div>
+                            </div>
+                            <div class="arrow">⇄</div>
+                            <div class="book-item">
+                                <div class="book-item-title">${req.wantBook.title}</div>
+                                <div class="book-item-author">${req.wantBook.author || '未知作者'}</div>
+                            </div>
+                        </div>
+                        ${req.note ? `<div style="color: rgba(255,255,255,0.7); font-size: 14px; margin-top: 10px; padding: 10px; background: rgba(0,187,236,0.05); border-radius: 8px;">${req.note}</div>` : ''}
+                        <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="contactExchanger(${req.id})">联系换书</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 联系换书者
+        function contactExchanger(id) {
+            const req = exchangeRequests.find(r => r.id === id);
+            if (req) {
+                window.location.href = `demo-chat.html?userId=${req.publisher}&type=exchange`;
+            }
+        }
+
+        // 初始化示例数据
+        function initSampleData() {
+            exchangeRequests = [
+                {
+                    id: 1,
+                    myBook: { title: '高等数学', author: '同济大学' },
+                    wantBook: { title: '线性代数', author: '清华大学' },
+                    note: '希望换一本线性代数教材',
+                    publisher: 'student1',
+                    publishTime: '2024-01-15 10:30',
+                    status: 'pending'
+                },
+                {
+                    id: 2,
+                    myBook: { title: '数据结构与算法', author: '严蔚敏' },
+                    wantBook: { title: '操作系统', author: '汤小丹' },
+                    note: '数据结构教材换操作系统教材',
+                    publisher: 'student5',
+                    publishTime: '2024-01-14 15:20',
+                    status: 'pending'
+                }
+            ];
+            renderExchangeList();
+        }
+
+        // 初始化
+        initSampleData();
+    </script>
+</body>
+</html>
+

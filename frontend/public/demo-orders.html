@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 二手书交易平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', 'Microsoft YaHei', Arial, sans-serif;
+            background: #F5F0E8;
+            min-height: 100vh;
+            color: #3E3E3E;
+            position: relative;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                /* 图书馆简笔画纹理 */
+                url('data:image/svg+xml,<svg width="400" height="300" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M50 200 L50 100 L150 100 L150 200 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M70 100 L70 80 L90 80 L90 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M110 100 L110 80 L130 80 L130 100" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M60 200 L60 150 L80 150 L80 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M100 200 L100 150 L120 150 L120 200" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 20% 30% no-repeat,
+                /* 思源楼简笔画纹理 */
+                url('data:image/svg+xml,<svg width="300" height="250" xmlns="http://www.w3.org/2000/svg"><g opacity="0.1"><path d="M200 180 L200 60 L280 60 L280 180 Z" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M220 60 L220 40 L240 40 L240 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M250 60 L250 40 L270 40 L270 60" fill="none" stroke="%236B8E23" stroke-width="2"/><path d="M210 180 L210 120 L230 120 L230 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/><path d="M250 180 L250 120 L270 120 L270 180" fill="none" stroke="%236B8E23" stroke-width="1.5"/></g></svg>') 80% 70% no-repeat,
+                /* 泛黄纸张纹理（透明度15%） */
+                url('data:image/svg+xml,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="paper" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse"><rect width="200" height="200" fill="%23F5F0E8"/><path d="M0 0L200 200M200 0L0 200" stroke="rgba(107,142,35,0.08)" stroke-width="0.5"/><circle cx="50" cy="50" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="150" cy="150" r="1" fill="rgba(107,142,35,0.05)"/><circle cx="100" cy="100" r="0.5" fill="rgba(107,142,35,0.06)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23paper)" opacity="0.15"/></svg>');
+            pointer-events: none;
+            z-index: 0;
+        }
+        .header {
+            background: rgba(245, 240, 232, 0.95);
+            color: #3E3E3E;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #E0D8C0;
+            backdrop-filter: blur(10px);
+        }
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+        }
+        .tab {
+            padding: 12px 30px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 15px;
+            color: rgba(62,62,62,0.7);
+        }
+        .tab.active {
+            background: #FFC107;
+            color: #3E3E3E;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+        }
+        .tab:hover:not(.active) {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+        }
+        .orders-section, .create-order-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .order-card {
+            border: 1px solid #E0D8C0;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(107,142,35,0.15);
+            border-color: #6B8E23;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E0D8C0;
+        }
+        .order-info {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .order-cover {
+            width: 100px;
+            height: 120px;
+            background: linear-gradient(135deg, #6B8E23 0%, #8FA832 100%);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFC107;
+            font-size: 12px;
+            text-align: center;
+            padding: 10px;
+        }
+        .order-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .order-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #3E3E3E;
+        }
+        .order-meta {
+            color: rgba(62,62,62,0.7);
+            font-size: 14px;
+        }
+        .order-price {
+            font-size: 20px;
+            color: #FFC107;
+            font-weight: bold;
+        }
+        .order-status {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .status-pending_payment {
+            background: #fff3e0;
+            color: #e65100;
+        }
+        .status-paid {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        .status-shipped {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .status-completed {
+            background: #c8e6c9;
+            color: #1b5e20;
+        }
+        .status-cancelled {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+        .status-refunded {
+            background: #f3e5f5;
+            color: #6a1b9a;
+        }
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: #FFC107;
+            color: #3E3E3E;
+            border: 1px solid #FFC107;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+        }
+        .btn-primary:hover {
+            background: #FFB300;
+            border-color: #FFB300;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.2);
+        }
+        .btn-danger {
+            background: rgba(255,77,77,0.2);
+            color: #ff4d4d;
+            border: 1px solid rgba(255,77,77,0.4);
+            box-shadow: 0 2px 8px rgba(255,77,77,0.1);
+        }
+        .btn-danger:hover {
+            background: rgba(255,77,77,0.3);
+            border-color: #ff4d4d;
+            box-shadow: 0 2px 8px rgba(255,77,77,0.2);
+        }
+        .btn-outline {
+            background: rgba(107,142,35,0.1);
+            color: #6B8E23;
+            border: 1px solid #E0D8C0;
+        }
+        .btn-outline:hover {
+            background: rgba(107,142,35,0.2);
+            border-color: #6B8E23;
+        }
+        .create-order-section {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            border: 1px solid #E0D8C0;
+            position: relative;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            color: #6B8E23;
+            font-weight: bold;
+        }
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #E0D8C0;
+            border-radius: 5px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #3E3E3E;
+        }
+        .form-input::placeholder {
+            color: rgba(107,142,35,0.5);
+        }
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #6B8E23;
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 0 2px rgba(107,142,35,0.1);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: rgba(107,142,35,0.5);
+        }
+        /* 空页面杉达风景图 */
+        .empty-state-with-image {
+            text-align: center;
+            padding: 40px;
+        }
+        .empty-state-image {
+            width: 100%;
+            max-width: 500px;
+            height: 300px;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(107,142,35,0.1) 0%, rgba(139,180,50,0.1) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+        }
+        .empty-state-image.order-empty {
+            background-image: url('data:image/svg+xml,<svg width="500" height="300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23F5F0E8;stop-opacity:1" /><stop offset="100%" style="stop-color:%23E8E0D0;stop-opacity:1" /></linearGradient></defs><rect width="500" height="300" fill="url(%23grad1)"/><text x="250" y="120" text-anchor="middle" font-size="24" fill="%236B8E23" font-weight="bold">图书馆晚霞</text><path d="M200 250 L200 180 L300 180 L300 250 Z" fill="rgba(107,142,35,0.2)"/><path d="M220 180 L220 160 L240 160 L240 180" fill="rgba(107,142,35,0.15)"/><circle cx="250" cy="140" r="40" fill="rgba(255,193,7,0.3)"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+        .empty-state-image.favorite-empty {
+            background-image: url('data:image/svg+xml,<svg width="500" height="300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23F5F0E8;stop-opacity:1" /><stop offset="100%" style="stop-color:%23E8E0D0;stop-opacity:1" /></linearGradient></defs><rect width="500" height="300" fill="url(%23grad2)"/><text x="250" y="120" text-anchor="middle" font-size="24" fill="%236B8E23" font-weight="bold">教学楼林荫道</text><path d="M50 250 L450 250" stroke="rgba(107,142,35,0.4)" stroke-width="8" fill="none"/><circle cx="150" cy="200" r="25" fill="rgba(107,142,35,0.3)"/><circle cx="250" cy="180" r="30" fill="rgba(107,142,35,0.3)"/><circle cx="350" cy="190" r="28" fill="rgba(107,142,35,0.3)"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+        .empty-state-image.donation-empty {
+            background-image: url('data:image/svg+xml,<svg width="500" height="300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23F5F0E8;stop-opacity:1" /><stop offset="100%" style="stop-color:%23E8E0D0;stop-opacity:1" /></linearGradient></defs><rect width="500" height="300" fill="url(%23grad3)"/><text x="250" y="120" text-anchor="middle" font-size="24" fill="%236B8E23" font-weight="bold">金海湖春日风光</text><ellipse cx="250" cy="200" rx="120" ry="60" fill="rgba(107,142,35,0.2)"/><path d="M150 180 Q250 160 350 180" stroke="rgba(107,142,35,0.3)" stroke-width="2" fill="none"/></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+        .empty-state-text {
+            font-size: 16px;
+            color: #6B8E23;
+            line-height: 1.8;
+            margin-top: 20px;
+        }
+        /* 互助勋章弹窗 */
+        .medal-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .medal-modal.active {
+            display: flex;
+        }
+        .medal-modal-content {
+            background: #F5F0E8;
+            border: 1px solid #E0D8C0;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(107,142,35,0.1);
+            position: relative;
+        }
+        .medal-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            box-shadow: 0 4px 12px rgba(255,193,7,0.3);
+        }
+        .medal-name {
+            font-size: 24px;
+            color: #6B8E23;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .medal-description {
+            font-size: 14px;
+            color: #3E3E3E;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .medal-close-btn {
+            background: #FFC107;
+            color: #3E3E3E;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .medal-close-btn:hover {
+            background: #FFB300;
+            transform: scale(1.05);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid #E0D8C0;
+            color: #3E3E3E;
+        }
+        .modal-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #6B8E23;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <a href="demo-home.html" class="back-btn">← 返回首页</a>
+            <div style="font-size: 1.2em; font-weight: bold;">订单管理</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('create')">创建订单</button>
+            <button class="tab" onclick="switchTab('bought')">我购买的</button>
+            <button class="tab" onclick="switchTab('sold')">我出售的</button>
+        </div>
+
+        <!-- 创建订单 -->
+        <div id="create-section" class="create-order-section">
+            <h2 style="margin-bottom: 20px; color: #6B8E23; font-size: 1.5em;">创建新订单</h2>
+            
+            <!-- 交易流程步骤引导 -->
+            <div style="background: rgba(0,187,236,0.1); padding: 20px; border-radius: 15px; margin-bottom: 25px; border: 1px solid rgba(0,187,236,0.3);">
+                <div style="color: #6B8E23; font-weight: bold; margin-bottom: 15px; font-size: 1.1em;">📋 交易流程</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div style="flex: 1; min-width: 150px; text-align: center; padding: 12px; background: rgba(0,187,236,0.2); border-radius: 10px; border: 2px solid rgba(0,187,236,0.5);">
+                        <div style="font-size: 24px; margin-bottom: 5px;">1️⃣</div>
+                        <div style="color: #2edbff; font-weight: 600;">选择书籍</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 5px;">选择要购买的书籍</div>
+                    </div>
+                    <div style="color: #2edbff; font-size: 20px;">→</div>
+                    <div style="flex: 1; min-width: 150px; text-align: center; padding: 12px; background: rgba(0,187,236,0.1); border-radius: 10px; border: 1px solid rgba(0,187,236,0.3);">
+                        <div style="font-size: 24px; margin-bottom: 5px;">2️⃣</div>
+                        <div style="color: rgba(255,255,255,0.8); font-weight: 600;">填写信息</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 5px;">填写数量和地址</div>
+                    </div>
+                    <div style="color: #2edbff; font-size: 20px;">→</div>
+                    <div style="flex: 1; min-width: 150px; text-align: center; padding: 12px; background: rgba(0,187,236,0.1); border-radius: 10px; border: 1px solid rgba(0,187,236,0.3);">
+                        <div style="font-size: 24px; margin-bottom: 5px;">3️⃣</div>
+                        <div style="color: rgba(255,255,255,0.8); font-weight: 600;">选择支付</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 5px;">选择支付方式</div>
+                    </div>
+                    <div style="color: #2edbff; font-size: 20px;">→</div>
+                    <div style="flex: 1; min-width: 150px; text-align: center; padding: 12px; background: rgba(0,187,236,0.1); border-radius: 10px; border: 1px solid rgba(0,187,236,0.3);">
+                        <div style="font-size: 24px; margin-bottom: 5px;">4️⃣</div>
+                        <div style="color: rgba(255,255,255,0.8); font-weight: 600;">完成订单</div>
+                        <div style="font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 5px;">提交并支付</div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">选择书籍</label>
+                <select class="form-select" id="order-book-select">
+                    <option value="">请选择书籍</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">购买数量</label>
+                <input type="number" class="form-input" id="order-quantity" value="1" min="1">
+            </div>
+            <div class="form-group">
+                <label class="form-label">收货地址</label>
+                <select class="form-select" id="order-address">
+                    <option value="">请选择面交地点</option>
+                    <option value="金海校区快递站旁书架">金海校区快递站旁书架</option>
+                    <option value="思源楼大厅桌子">思源楼大厅桌子</option>
+                    <option value="商学院一楼自习区">商学院一楼自习区</option>
+                    <option value="图书馆一楼服务台旁">图书馆一楼服务台旁</option>
+                    <option value="艺术设计学院楼大厅书架">艺术设计学院楼大厅书架</option>
+                    <option value="信息科学与技术学院楼1楼自习角">信息科学与技术学院楼1楼自习角</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">支付方式</label>
+                <select class="form-select" id="order-payment">
+                    <option value="alipay">支付宝</option>
+                    <option value="wechat">微信支付</option>
+                    <option value="bank">银行卡</option>
+                </select>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="createNewOrder()">创建订单</button>
+            </div>
+        </div>
+
+        <!-- 我购买的订单 -->
+        <div id="bought-section" class="orders-section" style="display: none;">
+            <h2 style="margin-bottom: 20px; color: #6B8E23; font-size: 1.5em;">我购买的订单</h2>
+            
+            <!-- 订单状态流程 -->
+            <div style="background: rgba(107,142,35,0.05); padding: 20px; border-radius: 15px; margin-bottom: 25px; border: 1px solid #E0D8C0;">
+                <div style="color: #6B8E23; font-weight: bold; margin-bottom: 15px; font-size: 1.1em;">📊 订单状态流程</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(255,193,7,0.2); border-radius: 10px; border: 2px solid rgba(255,193,7,0.5);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">⏳</div>
+                        <div style="color: #ffc107; font-weight: 600; font-size: 14px;">待付款</div>
+                    </div>
+                    <div style="color: #6B8E23;">→</div>
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(107,142,35,0.1); border-radius: 10px; border: 2px solid rgba(107,142,35,0.3);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">💰</div>
+                        <div style="color: #6B8E23; font-weight: 600; font-size: 14px;">已付款</div>
+                    </div>
+                    <div style="color: #6B8E23;">→</div>
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(107,142,35,0.15); border-radius: 10px; border: 2px solid rgba(107,142,35,0.4);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">🚚</div>
+                        <div style="color: #6B8E23; font-weight: 600; font-size: 14px;">已发货</div>
+                    </div>
+                    <div style="color: #6B8E23;">→</div>
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(76,175,80,0.2); border-radius: 10px; border: 2px solid rgba(76,175,80,0.5);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">✅</div>
+                        <div style="color: #4caf50; font-weight: 600; font-size: 14px;">已完成</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="bought-orders"></div>
+        </div>
+
+        <!-- 我出售的订单 -->
+        <div id="sold-section" class="orders-section" style="display: none;">
+            <h2 style="margin-bottom: 20px; color: #6B8E23; font-size: 1.5em;">我出售的订单</h2>
+            
+            <!-- 卖家操作流程 -->
+            <div style="background: rgba(107,142,35,0.05); padding: 20px; border-radius: 15px; margin-bottom: 25px; border: 1px solid #E0D8C0;">
+                <div style="color: #6B8E23; font-weight: bold; margin-bottom: 15px; font-size: 1.1em;">📦 卖家操作流程</div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(107,142,35,0.1); border-radius: 10px; border: 2px solid rgba(107,142,35,0.3);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">📨</div>
+                        <div style="color: #6B8E23; font-weight: 600; font-size: 14px;">收到订单</div>
+                    </div>
+                    <div style="color: #6B8E23;">→</div>
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(107,142,35,0.15); border-radius: 10px; border: 2px solid rgba(107,142,35,0.4);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">📦</div>
+                        <div style="color: #6B8E23; font-weight: 600; font-size: 14px;">确认发货</div>
+                    </div>
+                    <div style="color: #6B8E23;">→</div>
+                    <div style="flex: 1; min-width: 120px; text-align: center; padding: 10px; background: rgba(76,175,80,0.2); border-radius: 10px; border: 2px solid rgba(76,175,80,0.5);">
+                        <div style="font-size: 20px; margin-bottom: 5px;">💵</div>
+                        <div style="color: #4caf50; font-weight: 600; font-size: 14px;">收到款项</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="sold-orders"></div>
+        </div>
+    </div>
+
+    <!-- 订单详情模态框 -->
+    <div class="modal" id="order-modal">
+        <div class="modal-content">
+            <div class="modal-title">订单详情</div>
+            <div id="order-modal-content"></div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-primary" onclick="closeOrderModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 互助勋章弹窗 -->
+    <div class="medal-modal" id="medal-modal">
+        <div class="medal-modal-content">
+            <div class="medal-icon" id="medal-icon">🏅</div>
+            <div class="medal-name" id="medal-name"></div>
+            <div class="medal-description" id="medal-description"></div>
+            <button class="medal-close-btn" onclick="closeMedalModal()">知道了</button>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        let mockBooks = [];
+        let mockOrders = [];
+        const currentUserId = 1; // 当前登录用户ID
+
+        // 生成模拟数据
+        function generateMockData() {
+            const colleges = ['计算机学院', '经济管理学院', '文学院', '理学院', '工学院', '医学院', '艺术学院', '法学院'];
+            const bookTitles = [
+                '高等数学', '线性代数', '概率论与数理统计', '大学英语', '计算机组成原理',
+                '数据结构与算法', '操作系统', '计算机网络', '数据库系统', '软件工程',
+                '微观经济学', '宏观经济学', '管理学原理', '市场营销', '财务管理',
+                '中国文学史', '世界文学史', '古代汉语', '现代汉语', '文学理论',
+                '量子力学', '热力学', '电磁学', '光学', '理论力学',
+                '机械设计', '材料力学', '工程制图', '自动控制原理', '信号与系统'
+            ];
+            const authors = ['张三', '李四', '王五', '赵六', '钱七', '孙八', '周九', '吴十'];
+            const statuses = ['pending_payment', 'paid', 'shipped', 'completed', 'cancelled', 'refunded'];
+            const statusTexts = {
+                'pending_payment': '待付款',
+                'paid': '已付款',
+                'shipped': '已发货',
+                'completed': '已完成',
+                'cancelled': '已取消',
+                'refunded': '已退款'
+            };
+
+            // 生成30本书籍
+            for (let i = 1; i <= 30; i++) {
+                mockBooks.push({
+                    id: i,
+                    title: bookTitles[Math.floor(Math.random() * bookTitles.length)],
+                    author: authors[Math.floor(Math.random() * authors.length)],
+                    price: (Math.random() * 80 + 10).toFixed(2),
+                    stock: Math.floor(Math.random() * 10) + 1,
+                    owner_id: Math.floor(Math.random() * 20) + 1
+                });
+            }
+
+            // 生成36个订单
+            for (let i = 1; i <= 36; i++) {
+                const book = mockBooks[Math.floor(Math.random() * mockBooks.length)];
+                const buyerId = Math.floor(Math.random() * 20) + 1;
+                const sellerId = book.owner_id;
+                const status = statuses[Math.floor(Math.random() * statuses.length)];
+                
+                mockOrders.push({
+                    id: i,
+                    order_no: `ORD${new Date().getTime()}${i}`,
+                    buyer_id: buyerId,
+                    seller_id: sellerId,
+                    book_id: book.id,
+                    book: book,
+                    quantity: Math.floor(Math.random() * 3) + 1,
+                    total_price: (parseFloat(book.price) * (Math.floor(Math.random() * 3) + 1)).toFixed(2),
+                    status: status,
+                    status_text: statusTexts[status],
+                    shipping_address: `地址${i}`,
+                    payment_method: ['alipay', 'wechat', 'bank'][Math.floor(Math.random() * 3)],
+                    created_at: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toLocaleDateString()
+                });
+            }
+        }
+
+        // 切换标签
+        function switchTab(tab) {
+            // 更新标签样式
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // 显示对应内容
+            document.getElementById('create-section').style.display = tab === 'create' ? 'block' : 'none';
+            document.getElementById('bought-section').style.display = tab === 'bought' ? 'block' : 'none';
+            document.getElementById('sold-section').style.display = tab === 'sold' ? 'block' : 'none';
+
+            if (tab === 'bought') {
+                renderBoughtOrders();
+            } else if (tab === 'sold') {
+                renderSoldOrders();
+            }
+        }
+
+        // 加载书籍选择列表
+        function loadBookSelect() {
+            const select = document.getElementById('order-book-select');
+            select.innerHTML = '<option value="">请选择书籍</option>';
+            mockBooks.forEach(book => {
+                if (book.owner_id !== currentUserId && book.stock > 0) {
+                    const option = document.createElement('option');
+                    option.value = book.id;
+                    option.textContent = `${book.title} - ¥${book.price} (库存: ${book.stock})`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        // 创建新订单
+        function createNewOrder() {
+            const bookId = parseInt(document.getElementById('order-book-select').value);
+            const quantity = parseInt(document.getElementById('order-quantity').value);
+            const address = document.getElementById('order-address').value;
+            const payment = document.getElementById('order-payment').value;
+
+            if (!bookId || !address) {
+                alert('请填写完整信息');
+                return;
+            }
+
+            const book = mockBooks.find(b => b.id === bookId);
+            if (!book || book.stock < quantity) {
+                alert('库存不足');
+                return;
+            }
+
+            const newOrder = {
+                id: mockOrders.length + 1,
+                order_no: `ORD${new Date().getTime()}`,
+                buyer_id: currentUserId,
+                seller_id: book.owner_id,
+                book_id: book.id,
+                book: book,
+                quantity: quantity,
+                total_price: (parseFloat(book.price) * quantity).toFixed(2),
+                status: 'pending_payment',
+                status_text: '待付款',
+                shipping_address: address,
+                payment_method: payment,
+                created_at: new Date().toLocaleDateString()
+            };
+
+            mockOrders.push(newOrder);
+            book.stock -= quantity;
+
+            alert('订单创建成功！');
+            document.getElementById('order-book-select').value = '';
+            document.getElementById('order-quantity').value = 1;
+            document.getElementById('order-address').value = '';
+            loadBookSelect();
+        }
+
+        // 渲染购买的订单
+        function renderBoughtOrders() {
+            const container = document.getElementById('bought-orders');
+            const orders = mockOrders.filter(o => o.buyer_id === currentUserId);
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state-with-image">
+                        <div class="empty-state-image order-empty"></div>
+                        <div class="empty-state-text">还没有订单？来挑选你的新学期教材呀</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <strong>订单号：</strong>${order.order_no}
+                            <span class="order-status status-${order.status}">${order.status_text}</span>
+                        </div>
+                        <div style="color: #666; font-size: 14px;">${order.created_at}</div>
+                    </div>
+                    <div class="order-info">
+                        <div class="order-cover">${order.book.title}</div>
+                        <div class="order-details">
+                            <div class="order-title">${order.book.title}</div>
+                            <div class="order-meta">作者：${order.book.author}</div>
+                            <div class="order-meta">数量：${order.quantity}</div>
+                            <div class="order-price">¥${order.total_price}</div>
+                        </div>
+                    </div>
+                    <div class="order-actions">
+                        ${getOrderActions(order, 'buyer')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 渲染出售的订单
+        function renderSoldOrders() {
+            const container = document.getElementById('sold-orders');
+            const orders = mockOrders.filter(o => o.seller_id === currentUserId);
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state-with-image">
+                        <div class="empty-state-image donation-empty"></div>
+                        <div class="empty-state-text">捐赠一本旧书，让知识在杉达继续传递</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <strong>订单号：</strong>${order.order_no}
+                            <span class="order-status status-${order.status}">${order.status_text}</span>
+                        </div>
+                        <div style="color: #666; font-size: 14px;">${order.created_at}</div>
+                    </div>
+                    <div class="order-info">
+                        <div class="order-cover">${order.book.title}</div>
+                        <div class="order-details">
+                            <div class="order-title">${order.book.title}</div>
+                            <div class="order-meta">买家：用户${order.buyer_id}</div>
+                            <div class="order-meta">数量：${order.quantity}</div>
+                            <div class="order-price">¥${order.total_price}</div>
+                        </div>
+                    </div>
+                    <div class="order-actions">
+                        ${getOrderActions(order, 'seller')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 获取订单操作按钮
+        function getOrderActions(order, role) {
+            let actions = '';
+            
+            if (role === 'buyer') {
+                if (order.status === 'pending_payment') {
+                    actions += `<button class="btn btn-primary" onclick="updateOrderStatus(${order.id}, 'paid')">支付</button>`;
+                    actions += `<button class="btn btn-danger" onclick="updateOrderStatus(${order.id}, 'cancelled')">取消订单</button>`;
+                } else if (order.status === 'shipped') {
+                    actions += `<button class="btn btn-primary" onclick="updateOrderStatus(${order.id}, 'completed')">确认收货</button>`;
+                }
+            } else {
+                if (order.status === 'paid') {
+                    actions += `<button class="btn btn-primary" onclick="updateOrderStatus(${order.id}, 'shipped')">发货</button>`;
+                }
+            }
+            
+            actions += `<button class="btn btn-outline" onclick="viewOrderDetail(${order.id})">查看详情</button>`;
+            actions += `<button class="btn btn-outline" onclick="contactOrderUser(${order.id}, '${role}')">联系对方</button>`;
+            
+            return actions;
+        }
+
+        // 更新订单状态
+        function updateOrderStatus(orderId, newStatus) {
+            const order = mockOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const statusTexts = {
+                'pending_payment': '待付款',
+                'paid': '已付款',
+                'shipped': '已发货',
+                'completed': '已完成',
+                'cancelled': '已取消',
+                'refunded': '已退款'
+            };
+
+            order.status = newStatus;
+            order.status_text = statusTexts[newStatus];
+
+            if (newStatus === 'paid') {
+                order.payment_time = new Date().toLocaleString();
+            } else if (newStatus === 'shipped') {
+                order.ship_time = new Date().toLocaleString();
+            } else if (newStatus === 'completed') {
+                order.complete_time = new Date().toLocaleString();
+                // 检查并显示勋章
+                checkAndShowMedal({ type: 'trade', orderId: orderId });
+            }
+
+            alert('订单状态已更新');
+            renderBoughtOrders();
+            renderSoldOrders();
+        }
+        
+        // 显示互助勋章弹窗
+        function showMedalModal(medalType) {
+            const medals = {
+                'knowledge_sharer': {
+                    icon: '📖',
+                    name: '知识分享者',
+                    description: '恭喜获得"知识分享者"勋章！感谢你为杉达教材循环助力～'
+                },
+                'book_passer': {
+                    icon: '📚',
+                    name: '教材传递者',
+                    description: '恭喜获得"教材传递者"勋章！你已成功传递5本教材，让知识在杉达继续传递～'
+                },
+                'public_welfare': {
+                    icon: '💝',
+                    name: '公益达人',
+                    description: '恭喜获得"公益达人"勋章！感谢你捐赠3本教材，为杉达公益事业贡献力量～'
+                },
+                'note_master': {
+                    icon: '📝',
+                    name: '笔记达人',
+                    description: '恭喜获得"笔记达人"勋章！你发布的笔记被点赞50次，帮助了更多同学学习～'
+                }
+            };
+            
+            const medal = medals[medalType];
+            if (medal) {
+                document.getElementById('medal-icon').textContent = medal.icon;
+                document.getElementById('medal-name').textContent = medal.name;
+                document.getElementById('medal-description').textContent = medal.description;
+                document.getElementById('medal-modal').classList.add('active');
+                
+                // 保存勋章到用户收藏夹
+                saveMedalToCollection(medalType, medal);
+            }
+        }
+        
+        // 关闭勋章弹窗
+        function closeMedalModal() {
+            document.getElementById('medal-modal').classList.remove('active');
+        }
+        
+        // 保存勋章到收藏夹
+        function saveMedalToCollection(medalType, medal) {
+            // 模拟保存到localStorage
+            const userMedals = JSON.parse(localStorage.getItem('userMedals') || '[]');
+            if (!userMedals.find(m => m.type === medalType)) {
+                userMedals.push({
+                    type: medalType,
+                    icon: medal.icon,
+                    name: medal.name,
+                    description: medal.description,
+                    date: new Date().toISOString()
+                });
+                localStorage.setItem('userMedals', JSON.stringify(userMedals));
+            }
+        }
+        
+        // 检查并显示勋章（订单完成后调用）
+        function checkAndShowMedal(orderData) {
+            // 模拟检查用户是否满足勋章条件
+            const userStats = JSON.parse(localStorage.getItem('userStats') || '{"tradedBooks": 0, "donatedBooks": 0, "noteLikes": 0}');
+            
+            // 更新统计
+            if (orderData.type === 'trade') {
+                userStats.tradedBooks = (userStats.tradedBooks || 0) + 1;
+            } else if (orderData.type === 'donation') {
+                userStats.donatedBooks = (userStats.donatedBooks || 0) + 1;
+            }
+            
+            // 检查勋章条件
+            if (userStats.tradedBooks === 1) {
+                showMedalModal('knowledge_sharer');
+            } else if (userStats.tradedBooks === 5) {
+                showMedalModal('book_passer');
+            } else if (userStats.donatedBooks === 3) {
+                showMedalModal('public_welfare');
+            }
+            
+            localStorage.setItem('userStats', JSON.stringify(userStats));
+        }
+
+        // 查看订单详情
+        function viewOrderDetail(orderId) {
+            const order = mockOrders.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById('order-modal-content').innerHTML = `
+                <div style="line-height: 2;">
+                    <p><strong>订单号：</strong>${order.order_no}</p>
+                    <p><strong>书籍：</strong>${order.book.title}</p>
+                    <p><strong>作者：</strong>${order.book.author}</p>
+                    <p><strong>数量：</strong>${order.quantity}</p>
+                    <p><strong>总价：</strong>¥${order.total_price}</p>
+                    <p><strong>状态：</strong><span class="order-status status-${order.status}">${order.status_text}</span></p>
+                    <p><strong>收货地址：</strong>${order.shipping_address}</p>
+                    <p><strong>支付方式：</strong>${order.payment_method}</p>
+                    <p><strong>创建时间：</strong>${order.created_at}</p>
+                </div>
+            `;
+            document.getElementById('order-modal').classList.add('active');
+        }
+
+        // 关闭订单详情
+        function closeOrderModal() {
+            document.getElementById('order-modal').classList.remove('active');
+        }
+
+        // 联系订单用户
+        function contactOrderUser(orderId, role) {
+            const order = mockOrders.find(o => o.id === orderId);
+            if (!order) return;
+            
+            const userId = role === 'buyer' ? order.seller_id : order.buyer_id;
+            window.location.href = `demo-chat.html?userId=${userId}&orderId=${orderId}`;
+        }
+
+        // 初始化
+        generateMockData();
+        loadBookSelect();
+    </script>
+</body>
+</html>
+
